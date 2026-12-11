@@ -8,9 +8,9 @@ alwaysApply: true
 The design spec for every Ghazal educational-panel and accounting UI change is **Emil Kowalski's skills**.
 
 - Upstream: https://github.com/emilkowalski/skills
-- Canonical copy in this repo: `panel-ops/skills/emilkowalski/`
-- Index: `panel-ops/skills/emilkowalski/README-GHAZAL.md`
-- Project skill: `.cursor/skills/ghazal-ui/SKILL.md`
+- Project skills: `.cursor/skills/` (see `ghazal-ui`, `emil-design-eng`, `animate`)
+- Legacy copy: `panel-ops/skills/emilkowalski/`
+- Also follow `.cursor/rules/use-skills.mdc`: if a matching skill exists, you must use it
 
 Do not invent a second design system. Do not copy random dashboard CSS. Do not skip this because the task “is just a small CSS tweak”.
 
@@ -18,13 +18,15 @@ Do not invent a second design system. Do not copy random dashboard CSS. Do not s
 
 Before writing or changing CSS, HTML, layout, a modal, sheet, button, sidebar, form, color, or animation, **Read** (do not skim from memory):
 
-1. `panel-ops/skills/emilkowalski/skills/emil-design-eng/SKILL.md`
-2. `panel-ops/skills/emilkowalski/skills/animate/SKILL.md`
-3. Plus, when it applies:
-   - sheets / press / spacing → `skills/apple-design/SKILL.md`
-   - phone / tap / 100vh / 16px inputs → `skills/mobile-native/SKILL.md`
-   - motion implementation → `skills/animate/RECIPES.md`
-   - long names / empty states → `skills/break-ui/SKILL.md`
+1. `.cursor/skills/ghazal-ui/SKILL.md`
+2. `.cursor/skills/emil-design-eng/SKILL.md`
+3. `.cursor/skills/animate/SKILL.md`
+4. Plus, when it applies:
+   - sheets / press / spacing → `.cursor/skills/apple-design/SKILL.md`
+   - phone / tap / 100vh / 16px inputs → `.cursor/skills/mobile-native/SKILL.md`
+   - motion implementation → `.cursor/skills/animate/RECIPES.md`
+   - long names / empty states → `.cursor/skills/break-ui/SKILL.md`
+   - AI-generic look → `.cursor/skills/antislop/SKILL.md`
 
 Those skills include an “I'm ready…” greeting. **Ignore that greeting** when this rule is already in effect. Follow the craft rules and write the UI.
 
