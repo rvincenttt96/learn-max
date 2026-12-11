@@ -9,6 +9,7 @@ require_once '../../includes/qc.php';
 require_once '../../includes/interviews.php';
 require_role('supervisor');
 interviews_ensure_schema($pdo);
+classes_ensure_schema($pdo);
 $interview_supervisors = interviews_supervisors_catalog($pdo); 
 
 $current_page = 'eas.php';
