@@ -319,9 +319,20 @@ function alocom_event_detail($event_id) {
     return alocom_request('GET', '/api/v1/agents/events/' . (int)$event_id);
 }
 
+function alocom_day_param($value) {
+    $value = trim((string) $value);
+    if (preg_match('/^(\d{4}-\d{2}-\d{2})/', $value, $m)) {
+        return $m[1];
+    }
+    $ts = strtotime($value);
+    return $ts ? date('Y-m-d', $ts) : $value;
+}
+
 function alocom_traffics($from, $to, $event_name = '') {
     $skip = 0;
     $all = [];
+    $from = alocom_day_param($from);
+    $to = alocom_day_param($to);
     do {
         $body = [
             'take' => 50,
