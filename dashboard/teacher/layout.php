@@ -191,18 +191,21 @@ if (isset($lg_nav_aliases[$current_page])) {
     /* ============= منوی موبایل overlay ============= */
     .mobile-sidebar {
         position: fixed;
-        top: 0;
+        top: var(--mobile-nav-h, 64px);
         right: 0;
         left: auto;
+        bottom: 0;
         width: min(280px, 86vw);
-        height: 100dvh;
-        max-height: 100dvh;
+        height: calc(100dvh - var(--mobile-nav-h, 64px));
+        max-height: calc(100dvh - var(--mobile-nav-h, 64px));
         transform: translate3d(105%, 0, 0);
         transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
         z-index: 1100;
         overflow-y: auto;
+        overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
         visibility: hidden;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
     }
     .mobile-sidebar.show {
         transform: translate3d(0, 0, 0);

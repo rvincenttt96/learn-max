@@ -20,6 +20,22 @@
             document.body.appendChild(sidebar);
         }
 
+        function syncNavHeight() {
+            var nav = document.querySelector('.mobile-navbar');
+            if (!nav) {
+                return;
+            }
+            var h = Math.ceil(nav.getBoundingClientRect().height);
+            if (h > 0) {
+                document.documentElement.style.setProperty('--mobile-nav-h', h + 'px');
+            }
+        }
+        syncNavHeight();
+        window.addEventListener('resize', syncNavHeight, { passive: true });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncNavHeight, { passive: true });
+        }
+
         toggle.setAttribute('type', 'button');
         toggle.setAttribute('aria-controls', 'mobileSidebar');
         toggle.setAttribute('aria-expanded', 'false');
@@ -33,6 +49,7 @@
         }
 
         function setOpen(open) {
+            syncNavHeight();
             sidebar.classList.toggle('show', open);
             backdrop.classList.toggle('show', open);
             toggle.classList.toggle('is-open', open);
@@ -40,6 +57,9 @@
             sidebar.setAttribute('aria-hidden', open ? 'false' : 'true');
             document.body.style.overflow = open ? 'hidden' : '';
             document.documentElement.classList.toggle('mobile-nav-open', open);
+            if (open) {
+                sidebar.scrollTop = 0;
+            }
         }
 
         function isOpen() {

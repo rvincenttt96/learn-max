@@ -384,6 +384,10 @@ body.lg-app {
 }
 
 /* Mobile chrome */
+:root {
+    --mobile-nav-h: 64px;
+}
+
 .mobile-navbar {
     background: rgba(10, 10, 14, 0.82) !important;
     backdrop-filter: blur(28px) !important;
@@ -391,6 +395,7 @@ body.lg-app {
     border-bottom: 1px solid var(--lg-border);
     box-shadow: none !important;
     z-index: 1020 !important;
+    min-height: var(--mobile-nav-h);
 }
 
 /* Keep the hamburger above the drawer so a second tap closes it. */
@@ -449,22 +454,31 @@ html.mobile-nav-open .mobile-navbar {
 
 .mobile-sidebar {
     z-index: 1100 !important;
-    top: 0 !important;
+    /* Sit under the sticky mobile header so the avatar never scrolls beneath it. */
+    top: var(--mobile-nav-h) !important;
     right: 0 !important;
     left: auto !important;
+    bottom: 0 !important;
     width: min(280px, 86vw) !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
+    height: calc(100dvh - var(--mobile-nav-h)) !important;
+    max-height: calc(100dvh - var(--mobile-nav-h)) !important;
     transform: translate3d(105%, 0, 0) !important;
     transition: transform 240ms var(--ease-drawer) !important;
     will-change: transform;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     visibility: hidden;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
 .mobile-sidebar.show {
     transform: translate3d(0, 0, 0) !important;
     visibility: visible;
+}
+
+.mobile-sidebar .sidebar-header {
+    padding-top: 18px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
