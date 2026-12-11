@@ -1054,11 +1054,12 @@ switch ($action) {
         break;
 
     case 'salaries':
+        // Payroll data is manager-only (UI already hides Payroll from reception).
+        requireRole(['manager']);
         if ($method === 'GET') {
             $stmt = $pdo->query('SELECT * FROM salaries ORDER BY id DESC');
             sendJson(mapId($stmt->fetchAll()));
         } elseif ($method === 'POST') {
-            requireRole(['manager']);
             $input = getJsonInput();
             $kind = (($input['kind'] ?? '') === 'teacher') ? 'teacher' : 'staff';
             $stmt = $pdo->prepare('INSERT INTO salaries (teacherName, role, amount, month, status, termId, receiptUrl, kind, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -1153,11 +1154,12 @@ switch ($action) {
         break;
 
     case 'expenses':
+        // Expense ledger is manager-only (UI already hides Expenses from reception).
+        requireRole(['manager']);
         if ($method === 'GET') {
             $stmt = $pdo->query('SELECT * FROM expenses ORDER BY id DESC');
             sendJson(mapId($stmt->fetchAll()));
         } elseif ($method === 'POST') {
-            requireRole(['manager']);
             $input = getJsonInput();
             $stmt = $pdo->prepare('INSERT INTO expenses (title, amount, category, date, termId, receiptUrl) VALUES (?, ?, ?, ?, ?, ?)');
             $stmt->execute([
