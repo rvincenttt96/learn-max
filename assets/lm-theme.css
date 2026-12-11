@@ -1,0 +1,269 @@
+/* Learn Max accounting theme + mobile-native overrides
+   Loads after the bundled app CSS so brand tokens win. */
+
+:root,
+:host {
+  --lm-blue: #1938B8;
+  --lm-teal: #51B5B2;
+  --lm-bg: #05070C;
+  --lm-panel: #0B1220;
+  --lm-ink: #E8FBFA;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Remap leftover Ghazal red/rose utilities → Learn Max */
+  --color-red-200: #d5f5f3;
+  --color-red-300: #b8edec;
+  --color-red-400: #5bc4c1;
+  --color-red-500: #2563eb;
+  --color-red-600: #1938b8;
+  --color-red-700: #152a8c;
+  --color-red-900: #152a5c;
+  --color-red-950: #0a1228;
+
+  --color-rose-50: #f0fffe;
+  --color-rose-100: #e8fbfa;
+  --color-rose-200: #d5f5f3;
+  --color-rose-300: #b8edec;
+  --color-rose-400: #51b5b2;
+  --color-rose-500: #51b5b2;
+  --color-rose-600: #2a9a97;
+  --color-rose-700: #1e3a8a;
+  --color-rose-800: #163070;
+  --color-rose-950: #0a1438;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  background-color: var(--lm-bg);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(25, 56, 184, 0.22), transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(81, 181, 178, 0.18), transparent 46%),
+    radial-gradient(circle, rgba(11, 18, 32, 0.9), transparent);
+  background-attachment: fixed;
+  color: #f8fafc;
+}
+
+body,
+#root,
+#root > div,
+#root > [class*="min-h-screen"],
+#root > [class*="h-screen"],
+#root > [class*="h-dvh"] {
+  min-height: 100dvh;
+}
+
+/* Kill leftover terracotta / warm cream accents from old Ghazal light theme */
+#root .text-\[\#B93815\],
+#root [class*="text-[#B93815]"] {
+  color: var(--lm-teal) !important;
+}
+
+#root .bg-\[\#FDF0ED\],
+#root .bg-\[\#FCF9F6\],
+#root [class*="bg-[#FDF0ED]"],
+#root [class*="bg-[#FCF9F6]"] {
+  background-color: var(--lm-panel) !important;
+  color: #f8fafc !important;
+}
+
+#root .border-\[\#F6D0C7\],
+#root .border-\[\#E5E1DA\] {
+  border-color: rgba(81, 181, 178, 0.28) !important;
+}
+
+/* Active nav / primary CTAs: blue→teal, not red→rose */
+#root button[class*="from-red-600"][class*="to-rose-700"],
+#root a[class*="from-red-600"][class*="to-rose-700"],
+#root [class*="bg-gradient-to-r"][class*="from-red-600"] {
+  background-image: linear-gradient(90deg, #1938b8, #51b5b2) !important;
+  border-color: rgba(91, 196, 193, 0.35) !important;
+  box-shadow: 0 0 20px rgba(25, 56, 184, 0.35) !important;
+}
+
+#root [class*="from-red-600"][class*="to-rose-800"],
+#root [class*="bg-gradient-to-br"][class*="from-red-600"] {
+  background-image: linear-gradient(135deg, #1938b8, #51b5b2) !important;
+}
+
+/* Press feedback (emil): always; hover only on fine pointers */
+#root button:not(:disabled),
+#root [role="button"],
+#root a[class*="rounded"] {
+  transition:
+    transform 140ms var(--ease-out),
+    opacity 140ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms var(--ease-out);
+}
+
+#root button:not(:disabled):active,
+#root [role="button"]:active,
+.gz-term-btn:active,
+.gz-term-item:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #root button:not(:disabled):hover,
+  #root [role="button"]:hover {
+    filter: brightness(1.06);
+  }
+}
+
+/* Sidebar drawer: track finger feel, interruptible curve */
+#root aside {
+  transition: transform 280ms var(--ease-drawer) !important;
+  will-change: transform;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hide decorative orbs on phones — constant motion + paint cost */
+@media (max-width: 1023px) {
+  #root > div > .fixed.pointer-events-none[class*="rounded-full"],
+  #root > div > .fixed[class*="blur-[150px]"],
+  #root .animate-float-slow {
+    display: none !important;
+    animation: none !important;
+  }
+
+  #root aside {
+    width: min(18rem, 88vw) !important;
+    max-width: 88vw !important;
+    height: 100dvh !important;
+    padding-top: max(8px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    z-index: 90 !important;
+    background: rgba(11, 18, 32, 0.98) !important;
+    border-left: 1px solid rgba(25, 56, 184, 0.35) !important;
+  }
+
+  #root header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 70 !important;
+    padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    background: rgba(5, 7, 12, 0.92) !important;
+    border-bottom-color: rgba(25, 56, 184, 0.28) !important;
+  }
+
+  #root main {
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  #root input,
+  #root select,
+  #root textarea {
+    font-size: 16px !important;
+  }
+
+  #root button,
+  #root [role="button"],
+  #root a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Wide toolbars → stack */
+  #root main > div > div[class*="flex"][class*="justify-between"] {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #root [class*="min-w-[600px]"],
+  #root [class*="min-w-[780px]"],
+  #root [class*="min-w-[220px]"] {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+
+  /* Compact KPI / glass cards — less empty height on phones */
+  #root main .liquid-glass,
+  #root main [class*="rounded-3xl"][class*="p-6"],
+  #root main [class*="rounded-3xl"][class*="p-5"],
+  #root main [class*="rounded-3xl"][class*="backdrop-blur"] {
+    padding: 14px !important;
+    min-height: 0 !important;
+  }
+
+  #root main [class*="grid-cols-1"] > [class*="rounded-3xl"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0 !important;
+  }
+
+  #root main [class*="rounded-3xl"] [class*="w-12"][class*="h-12"],
+  #root main [class*="rounded-3xl"] [class*="w-14"][class*="h-14"] {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+
+  #root main h2[class*="text-2xl"],
+  #root main h2[class*="text-3xl"] {
+    font-size: 1.35rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Header: keep a single compact row; search expands below, not over icons */
+  #root header {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding-inline: 12px !important;
+  }
+
+  #root header > div {
+    min-width: 0;
+  }
+
+  #root header button {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 12px !important;
+  }
+
+  #root header [class*="inset-x-4"][class*="absolute"] {
+    position: static !important;
+    transform: none !important;
+    inset: auto !important;
+    width: 100% !important;
+    order: 5;
+    margin-top: 4px;
+    border-radius: 12px !important;
+  }
+
+  /* Drawer: do not override Tailwind v4 `translate:*` — that is what slides it */
+  #root aside {
+    top: 0 !important;
+    transition: translate 280ms var(--ease-drawer) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root aside,
+  #root button,
+  #root [role="button"],
+  .liquid-glass-interactive,
+  .animate-float-slow,
+  .animate-pulse-glow {
+    transition: none !important;
+    animation: none !important;
+  }
+}

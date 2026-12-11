@@ -860,7 +860,7 @@ export default function App() {
           <div className="w-16 h-16 rounded-full border-2 border-red-500/20 border-t-red-500 animate-spin" />
           <Loader2 className="text-red-500 animate-spin absolute inset-0 m-auto" size={24} />
         </div>
-        <span className="text-xs text-red-400 tracking-wider">در حال بارگذاری داده‌های غزال...</span>
+        <span className="text-xs text-red-400 tracking-wider">در حال بارگذاری داده‌های لرن‌مکس...</span>
       </div>
     );
   }
@@ -892,7 +892,7 @@ export default function App() {
               <BookOpen size={20} />
             </div>
             <div>
-              <h1 className="text-lg font-serif font-semibold tracking-wide text-white">آکادمی غزال</h1>
+              <h1 className="text-lg font-serif font-semibold tracking-wide text-white">لرن‌مکس</h1>
               <p className="text-[10px] text-red-400/80 text-right mt-0.5 font-sans">
                 {user.role === 'manager' ? 'دسترسی: مدیر کل' : 'دسترسی: پذیرش'}
               </p>
@@ -939,7 +939,7 @@ export default function App() {
           </button>
           
           <div className="p-2 text-center">
-            <p className="text-[10px] text-slate-500 font-mono tracking-wider" dir="ltr">GHAZAL ACADEMY • LIQUID GLASS</p>
+            <p className="text-[10px] text-slate-500 font-mono tracking-wider" dir="ltr">LEARN MAX • LIQUID GLASS</p>
           </div>
         </div>
       </aside>
@@ -1192,7 +1192,7 @@ function OverviewSection({ data }: { data: any }) {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl lg:text-3xl font-serif font-medium text-white">داشبورد مدیریتی</h2>
-          <p className="text-slate-400 mt-1 text-sm lg:text-base">خلاصه وضعیت مالی و عملکرد آکادمی غزال</p>
+          <p className="text-slate-400 mt-1 text-sm lg:text-base">خلاصه وضعیت مالی و عملکرد لرن‌مکس</p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
           <button 
@@ -2257,7 +2257,7 @@ function RegistrationSection({ terms, students: rawStudents, levels, panelClasse
                   </div>
                   <h3 className="text-xl font-serif font-medium text-white">{level.name}</h3>
                   <p className="text-2xl font-bold mt-2 text-red-400 font-mono">{level.fee.toLocaleString('en-US')} <span className="text-[10px] font-normal text-slate-400">تومان</span></p>
-                  <p className="text-[10px] text-slate-400 mt-6 border-t border-red-900/30 pt-4">شهریه مصوب این سطح در آکادمی غزال</p>
+                  <p className="text-[10px] text-slate-400 mt-6 border-t border-red-900/30 pt-4">شهریه مصوب این سطح در لرن‌مکس</p>
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -3126,7 +3126,7 @@ function PayrollSection({ salaries: rawSalaries, terms, searchQuery, onAddSalary
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 border-b border-red-900/30 pb-6">
         <div>
           <h2 className="text-2xl lg:text-3xl font-serif font-medium text-white">حقوق و دستمزد</h2>
-          <p className="text-slate-400 mt-1 text-sm">مدیریت فیش‌های قانونی اساتید آکادمی غزال</p>
+          <p className="text-slate-400 mt-1 text-sm">مدیریت فیش‌های قانونی اساتید لرن‌مکس</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
           <TermPicker

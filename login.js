@@ -11,9 +11,10 @@
   var handoffPoll = 0;
   var handoffBound = false;
   var authSettled = false;
-  var APP_CSS = '/assets/index-BzoE7TQo.css?v=acc-yekan2';
+  var APP_CSS = '/assets/index-BzoE7TQo.css?v=lm-theme1';
+  var APP_THEME = '/assets/lm-theme.css?v=lm-theme2';
   var APP_JS = '/assets/index-DMmAISFC.js?v=clock-fix1';
-  var APP_EXTRAS = ['/term-menu.js?v=term-tags-9', '/payroll.js?v=pay-boot4', '/acc-ui.js?v=mobi5', '/bookstore.js?v=books3'];
+  var APP_EXTRAS = ['/term-menu.js?v=term-tags-9', '/payroll.js?v=pay-boot4', '/acc-ui.js?v=mobi6', '/bookstore.js?v=books3'];
 
   function rtlTabTitle() {
     var el = document.querySelector("title");
@@ -122,6 +123,13 @@
       css.setAttribute('crossorigin', 'anonymous');
       css.href = APP_CSS;
       document.head.appendChild(css);
+    }
+    // Theme must load after the bundled app CSS so Learn Max tokens win.
+    if (!hasAsset('link[rel="stylesheet"]', APP_THEME)) {
+      var theme = document.createElement('link');
+      theme.rel = 'stylesheet';
+      theme.href = APP_THEME;
+      document.head.appendChild(theme);
     }
 
     APP_EXTRAS.forEach(function (src) {

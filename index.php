@@ -47,11 +47,12 @@ if ($bootJson === false) {
 $preload = '';
 if ($user) {
     $preload =
-        '<link rel="stylesheet" href="/assets/index-BzoE7TQo.css?v=lm-brand1" crossorigin="anonymous">' .
-        '<link rel="modulepreload" href="/assets/index-DMmAISFC.js?v=lm-brand1" crossorigin="anonymous">' .
+        '<link rel="stylesheet" href="/assets/index-BzoE7TQo.css?v=lm-theme1" crossorigin="anonymous">' .
+        '<link rel="stylesheet" href="/assets/lm-theme.css?v=lm-theme2">' .
+        '<link rel="modulepreload" href="/assets/index-DMmAISFC.js?v=clock-fix1" crossorigin="anonymous">' .
         '<link rel="preload" href="/term-menu.js?v=term-tags-9" as="script">' .
         '<link rel="preload" href="/payroll.js?v=pay-boot4" as="script">' .
-        '<link rel="preload" href="/acc-ui.js?v=mobi2" as="script">' .
+        '<link rel="preload" href="/acc-ui.js?v=mobi6" as="script">' .
         '<link rel="preload" href="/bookstore.js?v=books3" as="script">';
 }
 
