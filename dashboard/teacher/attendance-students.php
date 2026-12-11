@@ -14,14 +14,17 @@ if ($raw_input && strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !==
 if (!empty($input_data['action']) && $input_data['action'] == 'delete_date') {
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
+    require_once '../../includes/teacher-access.php';
+    $teacher_id = teacher_ajax_require();
     
     // تنظیمات header
     header('Content-Type: application/json; charset=utf-8');
-    ob_clean(); // ← این خط مهمه
+    if (ob_get_length()) ob_clean();
     
     try {
         $class_id = (int)($input_data['class_id'] ?? 0);
         $jalali_date = trim($input_data['date'] ?? '');
+        teacher_require_class($pdo, $class_id, $teacher_id, true);
         
         if (!$class_id || !$jalali_date) {
             throw new Exception('داده نامعتبر');
@@ -36,7 +39,7 @@ if (!empty($input_data['action']) && $input_data['action'] == 'delete_date') {
         $result = $stmt->execute([$class_id, $gregorian_date]);
         
         if ($result) {
-            ob_clean(); // ← این خط مهمه
+            if (ob_get_length()) ob_clean();
             echo json_encode(['success' => true, 'message' => 'تاریخ با موفقیت حذف شد.']);
         } else {
             throw new Exception('خطا در حذف از دیتابیس');
@@ -44,7 +47,7 @@ if (!empty($input_data['action']) && $input_data['action'] == 'delete_date') {
         exit;
         
     } catch (Exception $e) {
-        ob_clean(); // ← این خط مهمه
+        if (ob_get_length()) ob_clean();
         error_log("Delete Attendance Error: " . $e->getMessage());
         echo json_encode(['success' => false, 'message' => $e->getMessage()]);
         exit;
@@ -52,17 +55,17 @@ if (!empty($input_data['action']) && $input_data['action'] == 'delete_date') {
 }
 
 if (!empty($input_data['action']) && $input_data['action'] === 'send_late') {
-    require_once '../../includes/auth.php';
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
     require_once '../../includes/rollcall.php';
-    require_role('teacher');
+    require_once '../../includes/teacher-access.php';
+    $teacher_id = teacher_ajax_require();
     header('Content-Type: application/json; charset=utf-8');
 
     $class_id = (int)($input_data['class_id'] ?? 0);
     $user_id = (int)($input_data['user_id'] ?? 0);
     $jalali_date = trim((string)($input_data['date'] ?? ''));
-    $teacher_id = (int)($_SESSION['user_id'] ?? 0);
+    teacher_require_class($pdo, $class_id, $teacher_id, true);
 
     if ($jalali_date === '') {
         $jalali_date = function_exists('jdate_format') ? jdate_format(date('Y-m-d'), 'Y/m/d') : date('Y/m/d');
@@ -76,6 +79,8 @@ if (!empty($_GET['action']) && $_GET['action'] == 'get_data') {
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
     require_once '../../includes/rollcall.php';
+    require_once '../../includes/teacher-access.php';
+    $teacher_id = teacher_ajax_require();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
@@ -84,6 +89,7 @@ if (!empty($_GET['action']) && $_GET['action'] == 'get_data') {
     
     $class_id = (int)($_GET['class_id'] ?? 0);
     $jalali_date = trim((string)($_GET['date'] ?? ''));
+    teacher_require_class($pdo, $class_id, $teacher_id, true);
     
     if (!$class_id || !$jalali_date) {
         echo json_encode(['success' => false, 'message' => 'داده نامعتبر']);
@@ -146,6 +152,8 @@ if (!empty($input_data['action']) && $input_data['action'] == 'save_edit') {
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
     require_once '../../includes/rollcall.php';
+    require_once '../../includes/teacher-access.php';
+    $teacher_id = teacher_ajax_require();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
@@ -155,6 +163,7 @@ if (!empty($input_data['action']) && $input_data['action'] == 'save_edit') {
     $class_id = (int)($input_data['class_id'] ?? 0);
     $jalali_date = trim((string)($input_data['date'] ?? ''));
     $attendance = $input_data['attendance'] ?? [];
+    teacher_require_class($pdo, $class_id, $teacher_id, true);
 
     if (!$class_id || !$jalali_date) {
         echo json_encode(['success' => false, 'message' => 'داده نامعتبر']);
@@ -189,17 +198,21 @@ $title = 'Roll Call';
 require_once 'layout.php';
 require_once '../../includes/db.php';
 require_once '../../includes/jdate.php';
+require_once '../../includes/teacher-access.php';
 
 $class_id = (int)($_GET['class_id'] ?? 0);
 $day = $_GET['day'] ?? 'saturday';
+$teacher_id = teacher_session_id();
 
 if (!$class_id) {
     header("Location: attendance.php?error=کلاسی انتخاب نشده است.");
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT title FROM classes WHERE id = ?");
-$stmt->execute([$class_id]);
+teacher_require_class($pdo, $class_id, $teacher_id, false);
+
+$stmt = $pdo->prepare("SELECT title FROM classes WHERE id = ? AND teacher_id = ? AND IFNULL(is_deleted, 0) = 0");
+$stmt->execute([$class_id, $teacher_id]);
 $class_title = $stmt->fetchColumn();
 
 $stmt = $pdo->prepare("

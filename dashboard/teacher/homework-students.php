@@ -17,6 +17,8 @@ if ($raw_input && strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !==
 if (!empty($_GET['action']) && $_GET['action'] == 'get_data') {
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
+    require_once '../../includes/teacher-access.php';
+    $teacher_id = teacher_ajax_require();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
@@ -25,6 +27,7 @@ if (!empty($_GET['action']) && $_GET['action'] == 'get_data') {
     
     $class_id = (int)($_GET['class_id'] ?? 0);
     $jalali_date = trim((string)($_GET['date'] ?? ''));
+    teacher_require_class($pdo, $class_id, $teacher_id, true);
     
     if (!$class_id || !$jalali_date) {
         echo json_encode(['success' => false, 'message' => 'داده نامعتبر']);
@@ -75,6 +78,8 @@ if (!empty($_GET['action']) && $_GET['action'] == 'get_data') {
 if (!empty($input_data['action']) && $input_data['action'] == 'save_edit') {
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
+    require_once '../../includes/teacher-access.php';
+    $teacher_id = teacher_ajax_require();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
@@ -84,6 +89,7 @@ if (!empty($input_data['action']) && $input_data['action'] == 'save_edit') {
     $class_id = (int)($input_data['class_id'] ?? 0);
     $date = trim((string)($input_data['date'] ?? ''));
     $homework = $input_data['homework'] ?? [];
+    teacher_require_class($pdo, $class_id, $teacher_id, true);
 
     if (!$class_id || !$date) {
         echo json_encode(['success' => false, 'message' => 'class_id یا تاریخ نامعتبر']);
@@ -126,12 +132,15 @@ if (!empty($input_data['action']) && $input_data['action'] == 'save_edit') {
 if (!empty($input_data['action']) && $input_data['action'] == 'delete_homework_date') {
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
+    require_once '../../includes/teacher-access.php';
+    $teacher_id = teacher_ajax_require();
     
     header('Content-Type: application/json; charset=utf-8');
     
     try {
         $class_id = (int)($input_data['class_id'] ?? 0);
         $jalali_date = trim($input_data['date'] ?? '');
+        teacher_require_class($pdo, $class_id, $teacher_id, true);
         
         if (!$class_id || !$jalali_date) {
             throw new Exception('داده نامعتبر');
@@ -163,16 +172,20 @@ $title = 'Assignment';
 require_once 'layout.php';
 require_once '../../includes/db.php';
 require_once '../../includes/jdate.php';
+require_once '../../includes/teacher-access.php';
 
 $class_id = (int)($_GET['class_id'] ?? 0);
+$teacher_id = teacher_session_id();
 
 if (!$class_id) {
     header("Location: homework.php?error=کلاسی انتخاب نشده است.");
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT title FROM classes WHERE id = ?");
-$stmt->execute([$class_id]);
+teacher_require_class($pdo, $class_id, $teacher_id, false);
+
+$stmt = $pdo->prepare("SELECT title FROM classes WHERE id = ? AND teacher_id = ? AND IFNULL(is_deleted, 0) = 0");
+$stmt->execute([$class_id, $teacher_id]);
 $class_title = $stmt->fetchColumn();
 
 $stmt = $pdo->prepare("

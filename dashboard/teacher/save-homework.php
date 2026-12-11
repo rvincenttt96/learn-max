@@ -2,6 +2,7 @@
 require_once '../../includes/auth.php';
 require_once '../../includes/db.php';
 require_once '../../includes/jdate.php';
+require_once '../../includes/teacher-access.php';
 require_role('teacher');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -12,6 +13,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $class_id = (int)($_POST['class_id'] ?? 0);
 $homework_date = trim($_POST['homework_date'] ?? '');
 $homework = $_POST['homework'] ?? [];
+$teacher_id = teacher_session_id();
+if (!teacher_owns_class($pdo, $class_id, $teacher_id)) {
+    header('Location: homework.php?error=' . rawurlencode('دسترسی غیرمجاز.'));
+    exit;
+}
 
 if (!$class_id || empty($homework_date)) {
     header("Location: homework-students.php?class_id=$class_id&error=تاریخ را انتخاب کنید.");
