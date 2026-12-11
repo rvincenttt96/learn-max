@@ -1,4 +1,5 @@
 .qb-page {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     direction: rtl;
     color: #fff;
 }
@@ -22,7 +23,7 @@
 }
 
 .qb-head h1 span {
-    color: #e94560;
+    color: #1830a8;
 }
 
 .qb-head p {
@@ -130,14 +131,19 @@
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    transition: 0.2s;
+    transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), opacity 160ms var(--ease-out);
     white-space: nowrap;
 }
 
-.qb-btn:hover {
-    transform: translateY(-1px);
-    color: #fff;
-    border-color: rgba(233, 69, 96, 0.55);
+.qb-btn:active {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .qb-btn:hover {
+        color: #fff;
+        border-color: rgba(24, 48, 168, 0.55);
+    }
 }
 
 .qb-btn:disabled {
@@ -146,8 +152,20 @@
     transform: none;
 }
 
+.qb-btn.is-on {
+    border-color: rgba(72, 176, 176, 0.7);
+    background: rgba(72, 176, 176, 0.28);
+}
+
+.qb-q-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
 .qb-btn-red {
-    background: #e94560;
+    background: #1830a8;
     border-color: #c7364e;
 }
 
@@ -157,8 +175,8 @@
 }
 
 .qb-btn-danger {
-    border-color: rgba(233, 69, 96, 0.45);
-    color: #fda4af;
+    border-color: rgba(24, 48, 168, 0.45);
+    color: #9dd6d6;
 }
 
 .qb-btn-ghost {
@@ -179,7 +197,7 @@
     height: 28px;
     border-radius: 50%;
     border: 3px solid rgba(255, 255, 255, 0.15);
-    border-top-color: #e94560;
+    border-top-color: #1830a8;
     animation: qbspin 0.8s linear infinite;
     flex: 0 0 28px;
 }
@@ -201,8 +219,8 @@
 }
 
 .qb-alert.err {
-    background: rgba(233, 69, 96, 0.18);
-    border: 1px solid rgba(248, 113, 113, 0.4);
+    background: rgba(24, 48, 168, 0.18);
+    border: 1px solid rgba(125, 204, 204, 0.4);
 }
 
 .qb-empty {
@@ -274,7 +292,7 @@
 
 .qb-book-err {
     margin: 8px 0 0;
-    color: #fda4af;
+    color: #9dd6d6;
     font-size: 0.82rem;
 }
 
@@ -299,7 +317,7 @@
 .qb-pill-pending,
 .qb-pill-extracting { background: rgba(245, 158, 11, 0.28); color: #fde68a; }
 .qb-pill-failed,
-.qb-pill-empty { background: rgba(233, 69, 96, 0.3); color: #fecaca; }
+.qb-pill-empty { background: rgba(24, 48, 168, 0.3); color: #BFDBFE; }
 .qb-pill-draft { background: rgba(99, 102, 241, 0.3); color: #c7d2fe; }
 
 .qb-preview {
@@ -337,7 +355,7 @@
 }
 
 .qb-card-go {
-    color: #fda4af;
+    color: #9dd6d6;
     font-size: 0.82rem;
     font-weight: 700;
 }
@@ -374,8 +392,8 @@
 }
 
 .qb-tpl:has(input:checked) {
-    border-color: rgba(233, 69, 96, 0.7);
-    background: rgba(233, 69, 96, 0.12);
+    border-color: rgba(24, 48, 168, 0.7);
+    background: rgba(24, 48, 168, 0.12);
 }
 
 .qb-tpl input {
@@ -472,9 +490,9 @@
     height: 1.75rem;
     padding: 0 7px;
     border-radius: 999px;
-    background: rgba(233, 69, 96, 0.22);
-    border: 1px solid rgba(233, 69, 96, 0.5);
-    color: #fda4af;
+    background: rgba(24, 48, 168, 0.22);
+    border: 1px solid rgba(24, 48, 168, 0.5);
+    color: #9dd6d6;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     font-size: 0.85rem;
@@ -482,7 +500,7 @@
 
 .qb-q-prompt .qb-q-n {
     font-weight: 800;
-    color: #e94560;
+    color: #1830a8;
     margin-right: 6px;
 }
 
@@ -509,7 +527,7 @@
     border-radius: 10px;
     opacity: 0;
     pointer-events: none;
-    transition: 0.2s;
+    transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
     z-index: 50;
     border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -517,6 +535,16 @@
 .qb-toast.show {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qb-btn,
+    .qb-toast {
+        transition: none;
+    }
+    .qb-btn:active {
+        transform: none;
+    }
 }
 
 @media (max-width: 760px) {
@@ -560,11 +588,11 @@
 }
 
 .qb-timer-low {
-    border-color: rgba(233, 69, 96, 0.7);
+    border-color: rgba(24, 48, 168, 0.7);
 }
 
 .qb-timer-low strong {
-    color: #fda4af;
+    color: #9dd6d6;
 }
 
 .qb-take-opts {
@@ -625,8 +653,8 @@
 }
 
 .qb-opt-bad {
-    border-color: rgba(248, 113, 113, 0.7);
-    background: rgba(233, 69, 96, 0.18);
+    border-color: rgba(125, 204, 204, 0.7);
+    background: rgba(24, 48, 168, 0.18);
 }
 
 .qb-q-prompt {

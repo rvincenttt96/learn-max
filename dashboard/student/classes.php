@@ -25,8 +25,8 @@ $stmt->execute([$user_id]);
 $classes = $stmt->fetchAll();
 
 $schedule_types = [
-    'odd' => '(یکشنبه/سه‌شنبه/پنجشنبه) روز فرد ',
-    'even' => 'روز زوج (شنبه/دوشنبه/چهارشنبه) '
+    'odd' => st_t('odd_days', '(یکشنبه/سه‌شنبه/پنجشنبه) روز فرد '),
+    'even' => st_t('even_days', 'روز زوج (شنبه/دوشنبه/چهارشنبه) ')
 ];
 ?>
 
@@ -37,7 +37,7 @@ $schedule_types = [
     <div class="card">
         <div class="card-body text-center py-5">
             <div style="font-size: 3rem; margin-bottom: 20px;">📚</div>
-            <h4>کلاسی برای شما ثبت نشده است</h4>
+            <h4><?= st_t('no_classes_found', 'کلاسی برای شما ثبت نشده است') ?></h4>
         </div>
     </div>
 <?php else: ?>
@@ -50,19 +50,19 @@ $schedule_types = [
                 </div>
                 <div class="card-body">
                     <div class="class-info mb-3">
-                        <p><strong>ترم:</strong> <?= htmlspecialchars($class['term_title']) ?></p>
-                        <p><strong>معلم:</strong> <?= htmlspecialchars($class['teacher_name']) ?></p>
-                        <p><strong>زمان:</strong> <?= htmlspecialchars($class['schedule'] ?? 'تعیین نشده') ?></p>
-                        <p><strong>روز:</strong> <?= $schedule_types[$class['schedule_type']] ?? 'نا مشخص' ?></p>
+                        <p><strong><?= st_t('term', 'ترم') ?>:</strong> <?= htmlspecialchars($class['term_title']) ?></p>
+                        <p><strong><?= st_t('teacher', 'معلم') ?>:</strong> <?= htmlspecialchars($class['teacher_name']) ?></p>
+                        <p><strong><?= st_t('schedule', 'زمان') ?>:</strong> <?= htmlspecialchars($class['schedule'] ?? st_t('not_set', 'تعیین نشده')) ?></p>
+                        <p><strong><?= st_t('day', 'روز') ?>:</strong> <?= $schedule_types[$class['schedule_type']] ?? st_t('unknown', 'نامشخص') ?></p>
                     </div>
                     
                     <div class="class-type mb-3">
                         <?php if ($class['class_type'] == 'online'): ?>
-                            <span class="badge bg-success">کلاس آنلاین</span>
+                            <span class="badge bg-success"><?= st_t('class_online', 'کلاس آنلاین') ?></span>
                         <?php elseif ($class['class_type'] == 'private'): ?>
-                            <span class="badge" style="background-color:#9b59b6;">کلاس خصوصی</span>
+                            <span class="badge" style="background-color:#9b59b6;"><?= st_t('class_private', 'کلاس خصوصی') ?></span>
                         <?php else: ?>
-                            <span class="badge bg-secondary">کلاس حضوری</span>
+                            <span class="badge bg-secondary"><?= st_t('class_in_person', 'کلاس حضوری') ?></span>
                         <?php endif; ?>
                     </div>
                     
@@ -71,22 +71,22 @@ $schedule_types = [
                     $has_online_link = trim((string)($class['online_link'] ?? '')) !== '';
                     $show_online = $has_online_link;
                     $join_label = $class_type === 'private'
-                        ? 'ورود به اتاق الوکام'
-                        : ($class_type === 'online' ? 'ورود به کلاس آنلاین' : 'ورود به رویداد آنلاین');
+                        ? st_t('join_alocom_room', 'ورود به اتاق الوکام')
+                        : ($class_type === 'online' ? st_t('join_online', 'ورود به کلاس آنلاین') : st_t('join_online_event', 'ورود به رویداد آنلاین'));
                     ?>
                     <?php if ($show_online): ?>
                         <div class="alocom-login-box">
-                            <span class="alocom-login-kicker">نام کاربری و رمز الوکام</span>
+                            <span class="alocom-login-kicker"><?= st_t('alocom_kicker', 'نام کاربری و رمز الوکام') ?></span>
                             <div class="alocom-login-grid">
                                 <div class="alocom-login-item">
-                                    <span class="alocom-login-label">نام کاربری</span>
+                                    <span class="alocom-login-label"><?= st_t('username', 'نام کاربری') ?></span>
                                     <span class="alocom-login-value" dir="ltr"><?= htmlspecialchars($alocom_login['username'], ENT_QUOTES, 'UTF-8') ?></span>
-                                    <button type="button" class="alocom-login-copy" data-copy="<?= htmlspecialchars($alocom_login['username'], ENT_QUOTES, 'UTF-8') ?>">کپی نام کاربری</button>
+                                    <button type="button" class="alocom-login-copy" data-copy="<?= htmlspecialchars($alocom_login['username'], ENT_QUOTES, 'UTF-8') ?>"><?= st_t('copy_username', 'کپی نام کاربری') ?></button>
                                 </div>
                                 <div class="alocom-login-item">
-                                    <span class="alocom-login-label">رمز عبور</span>
+                                    <span class="alocom-login-label"><?= st_t('password', 'رمز عبور') ?></span>
                                     <span class="alocom-login-value" dir="ltr"><?= htmlspecialchars($alocom_login['password'], ENT_QUOTES, 'UTF-8') ?></span>
-                                    <button type="button" class="alocom-login-copy" data-copy="<?= htmlspecialchars($alocom_login['password'], ENT_QUOTES, 'UTF-8') ?>">کپی رمز</button>
+                                    <button type="button" class="alocom-login-copy" data-copy="<?= htmlspecialchars($alocom_login['password'], ENT_QUOTES, 'UTF-8') ?>"><?= st_t('copy_password', 'کپی رمز') ?></button>
                                 </div>
                             </div>
                             <a href="join-online.php?class_id=<?= (int)$class['id'] ?>"

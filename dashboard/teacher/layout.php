@@ -70,7 +70,7 @@ if (isset($lg_nav_aliases[$current_page])) {
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="../../assets/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link href="../../assets/css/dashboard-style.css?v=<?= time() ?>" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lg27" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-edu1" rel="stylesheet">
     <?php if (!empty($wall) && !empty($wall['css'])): ?>
     <link href="<?= htmlspecialchars($wall['css']) ?>" rel="stylesheet">
     <?php endif; ?>
@@ -148,21 +148,29 @@ if (isset($lg_nav_aliases[$current_page])) {
         z-index: 1000;
     }
     .btn-menu {
-        background: rgba(255,255,255,0.2);
-        border: none;
+        background: rgba(25, 56, 184, 0.55);
+        border: 1px solid rgba(81, 181, 178, 0.45);
         width: 40px;
         height: 40px;
-        border-radius: 8px;
+        border-radius: 12px;
         color: white;
         font-size: 1.2rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        user-select: none;
+        transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .btn-menu:hover {
-        background: rgba(255,255,255,0.3);
-        transform: scale(1.05);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-menu:hover {
+            background: rgba(25, 56, 184, 0.78);
+        }
+    }
+    .btn-menu:active,
+    .btn-menu.is-pressed {
+        transform: scale(0.97);
     }
     .navbar-brand {
         margin: 0 auto;
@@ -183,19 +191,25 @@ if (isset($lg_nav_aliases[$current_page])) {
     /* ============= منوی موبایل overlay ============= */
     .mobile-sidebar {
         position: fixed;
-        top: 0;
-        right: -280px;
+        top: var(--mobile-nav-h, 64px);
+        right: 0;
         left: auto;
-        width: 280px;
-        height: 100vh;
-        transform: none;
-        transition: right 0.3s ease;
-        z-index: 1040;
+        bottom: 0;
+        width: min(280px, 86vw);
+        height: calc(100dvh - var(--mobile-nav-h, 64px));
+        max-height: calc(100dvh - var(--mobile-nav-h, 64px));
+        transform: translate3d(105%, 0, 0);
+        transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+        z-index: 1100;
         overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        visibility: hidden;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
     }
     .mobile-sidebar.show {
-        right: 0;
-        transform: none;
+        transform: translate3d(0, 0, 0);
+        visibility: visible;
     }
     .mobile-sidebar .sidebar-header {
         padding: 20px 16px;
@@ -213,7 +227,7 @@ if (isset($lg_nav_aliases[$current_page])) {
         width: 100%;
         height: 100%;
         background: rgba(0,0,0,0.5);
-        z-index: 1000;
+        z-index: 1090;
         display: none;
     }
     .sidebar-backdrop.show {
@@ -261,7 +275,7 @@ if (isset($lg_nav_aliases[$current_page])) {
         <div class="container-fluid">
             <div class="d-flex justify-content-between align-items-center w-100">
                 <div class="col">            
-                   <button class="btn btn-menu" id="mobileMenuToggle">
+                   <button type="button" class="btn btn-menu" id="mobileMenuToggle" aria-label="منو" aria-controls="mobileSidebar" aria-expanded="false">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path opacity=".4" fill="currentColor" d=""/><path fill="currentColor" d="M0 80c0-8.8 7.2-16 16-16l416 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L16 96C7.2 96 0 88.8 0 80zM0 256c0-8.8 7.2-16 16-16l416 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L16 272c-8.8 0-16-7.2-16-16zM448 432c0 8.8-7.2 16-16 16L16 448c-8.8 0-16-7.2-16-16s7.2-16 16-16l416 0c8.8 0 16 7.2 16 16z"/></svg>
                 </button>
                 </div>
@@ -336,6 +350,12 @@ if (isset($lg_nav_aliases[$current_page])) {
                     <span class="nav-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path opacity=".4" fill="currentColor" d="M32 64l0 384c0 17.7 14.3 32 32 32l256 0c17.7 0 32-14.3 32-32l0-256-96 0c-35.3 0-64-28.7-64-64l0-96-128 0C46.3 32 32 46.3 32 64zM96 272c0-8.8 7.2-16 16-16l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16z"/><path fill="currentColor" d="M64 32l128 0 0 96c0 35.3 28.7 64 64 64l96 0 0 256c0 17.7-14.3 32-32 32L64 480c-17.7 0-32-14.3-32-32L32 64c0-17.7 14.3-32 32-32zM224 45.3L338.7 160 256 160c-17.7 0-32-14.3-32-32l0-82.7zM64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-261.5c0-17-6.7-33.3-18.7-45.3L242.7 18.7C230.7 6.7 214.5 0 197.5 0L64 0zm48 256c-8.8 0-16 7.2-16 16s7.2 16 16 16l160 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-160 0zm0 96c-8.8 0-16 7.2-16 16s7.2 16 16 16l160 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-160 0z"/></svg>
                     </span> TOC Forms 
+                </a>
+                <a href="material.php" class="nav-item <?= $current_page == 'material.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">📁</span> Material
+                </a>
+                <a href="qc.php" class="nav-item <?= $current_page == 'qc.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">⭐</span> Teacher QC
                 </a>
 
                 <a href="mind-lingo.php" class="nav-item <?= $current_page == 'mind-lingo.php' ? 'active' : '' ?>">
@@ -428,6 +448,12 @@ if (isset($lg_nav_aliases[$current_page])) {
                     <span class="nav-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path opacity=".4" fill="currentColor" d="M32 64l0 384c0 17.7 14.3 32 32 32l256 0c17.7 0 32-14.3 32-32l0-256-96 0c-35.3 0-64-28.7-64-64l0-96-128 0C46.3 32 32 46.3 32 64zM96 272c0-8.8 7.2-16 16-16l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16z"/><path fill="currentColor" d="M64 32l128 0 0 96c0 35.3 28.7 64 64 64l96 0 0 256c0 17.7-14.3 32-32 32L64 480c-17.7 0-32-14.3-32-32L32 64c0-17.7 14.3-32 32-32zM224 45.3L338.7 160 256 160c-17.7 0-32-14.3-32-32l0-82.7zM64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-261.5c0-17-6.7-33.3-18.7-45.3L242.7 18.7C230.7 6.7 214.5 0 197.5 0L64 0zm48 256c-8.8 0-16 7.2-16 16s7.2 16 16 16l160 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-160 0zm0 96c-8.8 0-16 7.2-16 16s7.2 16 16 16l160 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-160 0z"/></svg>
                     </span> TOC Forms 
+                </a>
+                <a href="material.php" class="nav-item <?= $current_page == 'material.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">📁</span> Material
+                </a>
+                <a href="qc.php" class="nav-item <?= $current_page == 'qc.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">⭐</span> Teacher QC
                 </a>
 
                 <a href="mind-lingo.php" class="nav-item <?= $current_page == 'mind-lingo.php' ? 'active' : '' ?>">

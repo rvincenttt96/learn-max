@@ -2,10 +2,11 @@
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_once '../../includes/db.php';
     require_once '../../includes/jdate.php';
+    require_once '../../includes/teacher-access.php';
 
+    $teacher_id = teacher_ajax_require();
     $class_id = (int)($_POST['class_id'] ?? 0);
-    $user_id = (int)($_POST['user_id'] ?? 0);
-    $teacher_id = $user_id;
+    teacher_require_class($pdo, $class_id, $teacher_id, true);
 
     if (!$class_id || !$teacher_id) {
         header('Content-Type: application/json');

@@ -49,7 +49,7 @@ foreach ($classes as $class) {
     <div class="card">
         <div class="card-body text-center py-5">
             <div style="font-size: 3rem; margin-bottom: 20px;">📅</div>
-            <h4>کلاسی برای شما ثبت نشده است</h4>
+            <h4><?= st_t('no_classes_found', 'کلاسی برای شما ثبت نشده است') ?></h4>
         </div>
     </div>
 <?php else: ?>
@@ -64,7 +64,7 @@ foreach ($classes as $class) {
                     <thead class="table-light">
                         <tr>
                             <?php for ($i = 1; $i <= 14; $i++): ?>
-                                <th>جلسه <?= $i ?></th>
+                                <th><?= st_t('session', 'جلسه') ?> <?= $i ?></th>
                             <?php endfor; ?>
                         </tr>
                     </thead>
@@ -86,19 +86,19 @@ foreach ($classes as $class) {
                                     switch($status) {
                                         case 'present':
                                             $status_class = 'bg-success';
-                                            $status_text = 'حاضر';
+                                            $status_text = st_t('status_present', 'حاضر');
                                             break;
                                         case 'absent':
                                             $status_class = 'bg-danger';
-                                            $status_text = 'غایب';
+                                            $status_text = st_t('status_absent', 'غایب');
                                             break;
                                         default:
                                             $status_class = 'bg-warning';
-                                            $status_text = 'نا مشخص';
+                                            $status_text = st_t('unknown', 'نامشخص');
                                     }
                                 ?>
                                 <td class="text-center <?= $status_class ?> text-white">
-                                    <div><?= jdate('m/d', strtotime($date)) ?></div>
+                                    <div><?= st_is_en() ? date('M d', strtotime($date)) : jdate('m/d', strtotime($date)) ?></div>
                                     <small><?= $status_text ?></small>
                                 </td>
                                 <?php else: ?>

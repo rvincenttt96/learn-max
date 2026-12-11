@@ -115,9 +115,31 @@
         if (toEl) {
             toEl.max = String(max);
             if (!toEl.value || parseInt(toEl.value, 10) > max) {
-                toEl.value = String(Math.min(8, max));
+                toEl.value = String(Math.min(4, max));
             }
         }
+        clampRange();
+    }
+
+    function clampRange() {
+        if (!fromEl || !toEl) {
+            return;
+        }
+        const max = pagesMax();
+        let from = Math.max(1, parseInt(fromEl.value, 10) || 1);
+        let to = Math.max(from, parseInt(toEl.value, 10) || from);
+        if (from > max) {
+            from = 1;
+        }
+        const span = 8;
+        if ((to - from + 1) > span) {
+            to = from + span - 1;
+        }
+        if (to > max) {
+            to = max;
+        }
+        fromEl.value = String(from);
+        toEl.value = String(to);
     }
 
     function upsertExam(exam) {
@@ -198,7 +220,10 @@
             return '<div class="qb-topic" data-qid="' + esc(q.id) + '">'
                 + '<div class="qb-q-head"><div><strong>تاپیک رایتینگ</strong> '
                 + '<span class="qb-pill">چند خط دانش‌آموز</span></div>'
-                + '<button type="button" class="qb-btn qb-btn-ghost" data-replace="' + esc(q.id) + '">تاپیک دیگر</button></div>'
+                + '<div class="qb-q-actions">'
+                + '<button type="button" class="qb-btn qb-btn-ghost" data-replace="' + esc(q.id) + '">تاپیک دیگر</button>'
+                + '<button type="button" class="qb-btn qb-btn-ghost" data-report-q="' + esc(q.id) + '">گزارش</button>'
+                + '</div></div>'
                 + '<label class="qb-field"><span>تاپیک (به انگلیسی)</span>'
                 + '<textarea class="qb-topic-editor" data-k="prompt">' + esc(q.prompt) + '</textarea></label>'
                 + '<p class="qb-hint">دانش‌آموز همین متن را می‌بیند و چند خط می‌نویسد. گزینه و پاسخ صحیح ندارد؛ نمره را بعد از تحویل شما می‌دهید.</p>'
@@ -211,7 +236,10 @@
             + '<div class="qb-q-head"><div><strong>Q' + (i + 1) + '</strong> '
             + '<span class="qb-pill">' + esc(q.skill) + '</span> '
             + '<span class="qb-pill">' + esc(q.type) + '</span></div>'
-            + '<button type="button" class="qb-btn qb-btn-ghost" data-replace="' + esc(q.id) + '">جایگزینی با AI</button></div>'
+            + '<div class="qb-q-actions">'
+            + '<button type="button" class="qb-btn qb-btn-ghost" data-replace="' + esc(q.id) + '">جایگزینی با AI</button>'
+            + '<button type="button" class="qb-btn qb-btn-ghost" data-report-q="' + esc(q.id) + '">گزارش</button>'
+            + '</div></div>'
             + '<label class="qb-field"><span>صورت سؤال</span><textarea data-k="prompt">' + esc(q.prompt) + '</textarea></label>'
             + (opts ? '<div class="qb-q-opts">' + opts + '</div>' : '')
             + '<label class="qb-field"><span>پاسخ صحیح (فقط برای معلم)</span><input data-k="answer" value="' + esc(q.answer) + '"></label>'
@@ -272,6 +300,7 @@
             + '</div></div>'
             + '<div class="qb-book-actions">'
             + '<button type="button" class="qb-btn qb-btn-ghost" data-save="1">ذخیره اصلاح</button>'
+            + '<button type="button" class="qb-btn qb-btn-ghost" data-report-quiz="1">گزارش کل کوییز</button>'
             + (e.status === 'ready'
                 ? '<button type="button" class="qb-btn qb-btn-ghost" data-status="draft">برگشت به پیش‌نویس</button>'
                 : '<button type="button" class="qb-btn qb-btn-green" data-status="ready">ارسال به کلاس</button>')
@@ -340,6 +369,49 @@
         bookSel.addEventListener('change', syncPages);
         syncPages();
     }
+    if (fromEl) {
+        fromEl.addEventListener('change', clampRange);
+    }
+    if (toEl) {
+        toEl.addEventListener('change', clampRange);
+    }
+
+    function examQuestionsJson() {
+        const payload = collectExam();
+        return JSON.stringify({
+            passage: payload.passage || '',
+            listening_script: payload.listening_script || '',
+            listening_repetition: payload.listening_repetition || '',
+            questions: payload.questions || []
+        });
+    }
+
+    function sendReport(scope, qid, btn) {
+        if (!current) {
+            return;
+        }
+        if (btn) {
+            btn.disabled = true;
+        }
+        post({
+            action: 'report',
+            exam_id: String(current.id),
+            scope: scope,
+            question_id: qid || '',
+            questions_json: examQuestionsJson()
+        }).then(function (data) {
+            toast(data.message);
+            if (btn) {
+                btn.classList.add('is-on');
+            }
+        }).catch(function (err) {
+            showAlert(err.message, false);
+        }).then(function () {
+            if (btn) {
+                btn.disabled = false;
+            }
+        });
+    }
 
     const tplBox = document.getElementById('qbTemplates');
     if (tplBox) {
@@ -351,9 +423,10 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             const tpl = (form.querySelector('input[name="template_no"]:checked') || {}).value;
+            clampRange();
             busy(true, String(tpl || '') === '7'
-                ? 'در حال ساخت تاپیک رایتینگ از صفحه‌های کتاب… ممکن است تا یک دقیقه طول بکشد.'
-                : 'در حال ساخت سؤال‌ها از صفحه‌های کتاب… ممکن است تا یک دقیقه طول بکشد.');
+                ? 'در حال استخراج نکته‌های درس و ساخت تاپیک رایتینگ… ممکن است تا یک دقیقه طول بکشد.'
+                : 'اول نکته‌های درس استخراج می‌شود، بعد سؤال‌ها ساخته می‌شوند… ممکن است تا یک دقیقه طول بکشد.');
             showAlert('', true);
             post({
                 action: 'generate',
@@ -421,9 +494,19 @@
         });
         viewEl.addEventListener('click', function (e) {
             const replaceBtn = e.target.closest('[data-replace]');
+            const reportQ = e.target.closest('[data-report-q]');
+            const reportQuiz = e.target.closest('[data-report-quiz]');
             const saveBtn = e.target.closest('[data-save]');
             const statusBtn = e.target.closest('[data-status]');
             const delBtn = e.target.closest('[data-del]');
+            if (reportQ && current) {
+                sendReport('question', reportQ.getAttribute('data-report-q'), reportQ);
+                return;
+            }
+            if (reportQuiz && current) {
+                sendReport('quiz', '', reportQuiz);
+                return;
+            }
             if (replaceBtn && current) {
                 const qid = replaceBtn.getAttribute('data-replace');
                 replaceBtn.disabled = true;

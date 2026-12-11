@@ -3,6 +3,7 @@ require_once '../../includes/db.php';
 require_once '../../includes/jdate.php';
 require_once '../../includes/auth.php';
 require_once '../../includes/rollcall.php';
+require_once '../../includes/teacher-access.php';
 
 require_role('teacher');
 
@@ -10,6 +11,10 @@ try {
     $class_id = (int)($_POST['class_id'] ?? 0);
     $jalali_date = $_POST['class_date'] ?? '';
     $attendance = $_POST['attendance'] ?? [];
+    $teacher_id = teacher_session_id();
+    if (!teacher_owns_class($pdo, $class_id, $teacher_id)) {
+        throw new Exception('دسترسی غیرمجاز.');
+    }
 
     if (!$class_id || !$jalali_date || empty($attendance)) {
         throw new Exception('اطلاعات ناقص است.');

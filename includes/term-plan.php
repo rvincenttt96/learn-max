@@ -77,7 +77,7 @@ function term_plan_ensure_schema(PDO $pdo) {
                 class_id INT NOT NULL,
                 teacher_id INT NOT NULL,
                 status VARCHAR(16) NOT NULL DEFAULT 'pending',
-                method VARCHAR(64) NULL DEFAULT NULL,
+                method VARCHAR(500) NULL DEFAULT NULL,
                 method_custom VARCHAR(191) NULL DEFAULT NULL,
                 teacher_remark TEXT NULL,
                 updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -96,6 +96,7 @@ function term_plan_ensure_schema(PDO $pdo) {
                 UNIQUE KEY uq_tp_remark (class_id, session_no)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
+        term_plan_ensure_method_column($pdo);
         term_plan_ensure_remark_index($pdo);
     } catch (Exception $e) {
         error_log('term_plan schema: ' . $e->getMessage());
@@ -105,6 +106,20 @@ function term_plan_ensure_schema(PDO $pdo) {
         if (function_exists('term_plan_bootstrap_new_tracks')) {
             term_plan_bootstrap_new_tracks($pdo);
         }
+    }
+}
+
+function term_plan_ensure_method_column(PDO $pdo) {
+    try {
+        $st = $pdo->query("SHOW COLUMNS FROM term_plan_task_checks LIKE 'method'");
+        $col = $st ? $st->fetch(PDO::FETCH_ASSOC) : null;
+        if ($col && isset($col['Type']) && preg_match('/varchar\((\d+)\)/i', (string)$col['Type'], $m)) {
+            if ((int)$m[1] < 255) {
+                $pdo->exec("ALTER TABLE term_plan_task_checks MODIFY COLUMN method VARCHAR(500) NULL DEFAULT NULL");
+            }
+        }
+    } catch (Exception $e) {
+        error_log('term_plan method column: ' . $e->getMessage());
     }
 }
 
@@ -148,14 +163,35 @@ function term_plan_class_type_key($class) {
 }
 
 function term_plan_session_total($class) {
+    if (!empty($class['total_sessions']) && (int)$class['total_sessions'] > 0) {
+        $tot = (int)$class['total_sessions'];
+        return ($tot > 13) ? 13 : $tot;
+    }
     return term_plan_class_type_key($class) === 'private' ? 10 : 13;
 }
 
 function term_plan_day_matches($class, $ts) {
-    if (!function_exists('schedule_days_matches_class')) {
-        require_once __DIR__ . '/schedule-days.php';
+    $w = (int)date('w', $ts);
+    if (!empty($class['is_off_calendar']) && isset($class['week_days']) && trim((string)$class['week_days']) !== '') {
+        $allowed = is_array($class['week_days']) ? $class['week_days'] : explode(',', (string)$class['week_days']);
+        $allowed = array_map('intval', array_map('trim', $allowed));
+        return in_array($w, $allowed, true);
     }
-    return schedule_days_matches_class($class, $ts);
+    if ($w === 5) {
+        return false;
+    }
+    $slot = in_array($w, [6, 1, 3], true) ? 'even' : 'odd';
+    $want = strtolower(trim((string)($class['schedule_type'] ?? '')));
+    if ($want === 'even' || strpos($want, 'زوج') !== false) {
+        return $slot === 'even';
+    }
+    if ($want === 'odd' || strpos($want, 'فرد') !== false) {
+        return $slot === 'odd';
+    }
+    if ($want === 'private' || strpos($want, 'خصوصی') !== false || term_plan_class_type_key($class) === 'private') {
+        return $slot === 'even';
+    }
+    return false;
 }
 
 function term_plan_parse_date_value($raw) {
@@ -268,21 +304,17 @@ function term_plan_h($s) {
 }
 
 function term_plan_day_badge($class) {
-    if (!function_exists('schedule_days_label')) {
-        require_once __DIR__ . '/schedule-days.php';
+    $type = strtolower((string)($class['schedule_type'] ?? ''));
+    if ($type === 'even' || strpos($type, 'زوج') !== false) {
+        return ['day-even', 'روزهای زوج', 'even'];
     }
-    $type = (string)($class['schedule_type'] ?? '');
+    if ($type === 'odd' || strpos($type, 'فرد') !== false) {
+        return ['day-odd', 'روزهای فرد', 'odd'];
+    }
     if ($type === 'private' || strpos($type, 'خصوصی') !== false || term_plan_class_type_key($class) === 'private') {
-        $days = schedule_days_normalize($type);
-        if (!$days) {
-            return ['day-private', 'خصوصی', 'private'];
-        }
+        return ['day-private', 'خصوصی', 'private'];
     }
-    $label = schedule_days_label($type, 'fa');
-    $badge = schedule_days_badge_class($type);
-    $days = schedule_days_normalize($type);
-    $key = $days ? schedule_days_encode($days) : 'all';
-    return [$badge, $label !== '' ? $label : 'نامشخص', $key];
+    return ['day-even', 'نامشخص', 'all'];
 }
 
 function term_plan_type_badge_html($class) {
@@ -481,14 +513,75 @@ function term_plan_sessions_payload(PDO $pdo, array $class) {
     return [$progress, $by_session];
 }
 
+function term_plan_parse_methods($raw) {
+    $list = [];
+    if (is_array($raw)) {
+        $list = $raw;
+    } else {
+        $s = trim((string)$raw);
+        if ($s === '') {
+            return [];
+        }
+        if ($s[0] === '[') {
+            $dec = json_decode($s, true);
+            if (is_array($dec)) {
+                $list = $dec;
+            }
+        }
+        if (!$list) {
+            $list = explode(',', $s);
+        }
+    }
+    $allowed = term_plan_methods();
+    $out = [];
+    $seen = [];
+    foreach ($list as $item) {
+        $item = trim((string)$item);
+        if ($item === '') {
+            continue;
+        }
+        $canon = '';
+        foreach ($allowed as $m) {
+            if (strcasecmp($m, $item) === 0) {
+                $canon = $m;
+                break;
+            }
+        }
+        if ($canon !== '' && !isset($seen[$canon])) {
+            $seen[$canon] = true;
+            $out[] = $canon;
+        }
+    }
+    return $out;
+}
+
+function term_plan_format_methods_display($method, $custom) {
+    $arr = term_plan_parse_methods($method);
+    $custom = trim((string)$custom);
+    if (!$arr) {
+        return '';
+    }
+    $labels = [];
+    foreach ($arr as $m) {
+        if ($m === 'Other') {
+            $labels[] = $custom !== '' ? $custom : 'Other';
+        } else {
+            $labels[] = $m;
+        }
+    }
+    return implode(' · ', $labels);
+}
+
 function term_plan_public_task(array $task) {
     $status = (string)($task['status'] ?? 'pending');
     if (!in_array($status, ['pending', 'done', 'missed'], true)) {
         $status = 'pending';
     }
-    $method = (string)($task['method'] ?? '');
+    $methods_arr = term_plan_parse_methods($task['method'] ?? '');
+    $method = implode(', ', $methods_arr);
     $custom = (string)($task['method_custom'] ?? '');
-    $needs_method = ($status === 'done' && ($method === '' || ($method === 'Other' && trim($custom) === '')));
+    $has_other = in_array('Other', $methods_arr, true);
+    $needs_method = ($status === 'done' && (empty($methods_arr) || ($has_other && trim($custom) === '')));
     $needs_remark = ($status === 'missed' && trim((string)($task['teacher_remark'] ?? '')) === '');
     return [
         'id' => (int)$task['id'],
@@ -498,7 +591,9 @@ function term_plan_public_task(array $task) {
         'source' => (string)($task['source'] ?? 'supervisor'),
         'status' => $status,
         'method' => $method,
+        'methods' => $methods_arr,
         'method_custom' => $custom,
+        'method_display' => term_plan_format_methods_display($methods_arr, $custom),
         'teacher_remark' => (string)($task['teacher_remark'] ?? ''),
         'needs_method' => $needs_method,
         'needs_remark' => $needs_remark,
@@ -544,20 +639,29 @@ function term_plan_add_task(PDO $pdo, $class_id, $session_no, $title, $source, $
     return term_plan_public_task($row);
 }
 
-function term_plan_update_task_title(PDO $pdo, $task_id, $class_id, $title) {
+function term_plan_update_task_title(PDO $pdo, $task_id, $class_id, $title, $only_source = '', $only_user = 0) {
     $title = trim((string)$title);
     if ($title === '') {
         throw new Exception('متن تسک را بنویسید.');
     }
+    if (mb_strlen($title) > 500) {
+        throw new Exception('تسک خیلی طولانی است.');
+    }
+    $chk = $pdo->prepare("SELECT id, source, created_by FROM term_plan_tasks WHERE id = ? AND class_id = ? LIMIT 1");
+    $chk->execute([(int)$task_id, (int)$class_id]);
+    $row = $chk->fetch(PDO::FETCH_ASSOC);
+    if (!$row) {
+        throw new Exception('تسک پیدا نشد.');
+    }
+    if ($only_source !== '' && (string)$row['source'] !== $only_source) {
+        throw new Exception('فقط تسک‌هایی که خودتان اضافه کرده‌اید قابل ویرایش است.');
+    }
+    if ($only_user > 0 && (int)$row['created_by'] !== (int)$only_user) {
+        throw new Exception('فقط تسک‌هایی که خودتان اضافه کرده‌اید قابل ویرایش است.');
+    }
     $st = $pdo->prepare("UPDATE term_plan_tasks SET title = ? WHERE id = ? AND class_id = ?");
     $st->execute([$title, (int)$task_id, (int)$class_id]);
-    if ($st->rowCount() < 1) {
-        $chk = $pdo->prepare("SELECT id FROM term_plan_tasks WHERE id = ? AND class_id = ?");
-        $chk->execute([(int)$task_id, (int)$class_id]);
-        if (!$chk->fetch()) {
-            throw new Exception('تسک پیدا نشد.');
-        }
-    }
+    return $title;
 }
 
 function term_plan_delete_task(PDO $pdo, $task_id, $class_id, $only_source = '', $only_user = 0) {
@@ -634,27 +738,63 @@ function term_plan_normalize_status($status) {
 }
 
 function term_plan_normalize_method($method, $custom) {
-    $method = trim((string)$method);
     $custom = trim((string)$custom);
-    if ($method === '') {
+    $raw_list = [];
+    if (is_array($method)) {
+        $raw_list = $method;
+    } else {
+        $s = trim((string)$method);
+        if ($s === '') {
+            return ['', ''];
+        }
+        if ($s[0] === '[') {
+            $dec = json_decode($s, true);
+            if (is_array($dec)) {
+                $raw_list = $dec;
+            }
+        }
+        if (!$raw_list) {
+            $raw_list = explode(',', $s);
+        }
+    }
+    $allowed = term_plan_methods();
+    $chosen = [];
+    $seen = [];
+    foreach ($raw_list as $item) {
+        $item = trim((string)$item);
+        if ($item === '') {
+            continue;
+        }
+        $canon = '';
+        foreach ($allowed as $name) {
+            if (strcasecmp($name, $item) === 0) {
+                $canon = $name;
+                break;
+            }
+        }
+        if ($canon === '') {
+            throw new Exception('متد انتخاب‌شده در لیست نیست.');
+        }
+        if (!isset($seen[$canon])) {
+            $seen[$canon] = true;
+            $chosen[] = $canon;
+        }
+    }
+    if (!$chosen) {
         return ['', ''];
     }
-    $fixed = term_plan_methods_fixed();
-    if (strcasecmp($method, 'Other') === 0) {
+    $has_other = in_array('Other', $chosen, true);
+    if ($has_other) {
         if ($custom === '') {
             throw new Exception('برای Other باید خودتان متد را بنویسید.');
         }
         if (mb_strlen($custom) > 191) {
             throw new Exception('نام متد خیلی طولانی است.');
         }
-        return ['Other', $custom];
+    } else {
+        $custom = '';
     }
-    foreach ($fixed as $name) {
-        if (strcasecmp($name, $method) === 0) {
-            return [$name, ''];
-        }
-    }
-    throw new Exception('متد انتخاب‌شده در لیست نیست.');
+    return [implode(', ', $chosen), $custom];
 }
 
 function term_plan_save_check(PDO $pdo, $task_id, $class_id, $teacher_id, $status, $method, $custom, $remark) {
@@ -1092,10 +1232,21 @@ function term_plan_method_options_html($selected) {
     return $html;
 }
 
+function term_plan_method_chips_html(array $selected_methods) {
+    $html = '<div class="tp-method-chips" dir="ltr">';
+    foreach (term_plan_methods() as $m) {
+        $on = in_array($m, $selected_methods, true) ? ' is-on' : '';
+        $pressed = $on !== '' ? 'true' : 'false';
+        $html .= '<button type="button" class="tp-method-chip' . $on . '" data-method="' . term_plan_h($m) . '" aria-pressed="' . $pressed . '">' . term_plan_h($m) . '</button>';
+    }
+    $html .= '</div>';
+    return $html;
+}
+
 function term_plan_render_task_row(array $task, $role) {
     $task = term_plan_public_task($task);
     $is_teacher = $role === 'teacher';
-    $editable = $role === 'supervisor';
+    $editable = ($role === 'supervisor') || ($is_teacher && $task['source'] === 'teacher');
     $cls = 'tp-task';
     if ($task['status'] === 'done') {
         $cls .= ' is-done';
@@ -1120,7 +1271,7 @@ function term_plan_render_task_row(array $task, $role) {
     }
     $src = $task['source'] === 'teacher' ? '<span class="tp-src">معلم</span>' : '';
     $del = '';
-    if ($editable || ($is_teacher && $task['source'] === 'teacher')) {
+    if ($editable) {
         $del = '<button type="button" class="tp-del" title="حذف">×</button>';
     }
     $check = $is_teacher
@@ -1128,38 +1279,41 @@ function term_plan_render_task_row(array $task, $role) {
         : '<span class="' . $check_cls . '" style="cursor:default">' . $check_txt . '</span>';
     if ($editable) {
         $title = '<div class="tp-task-title">' . $src
-            . '<input class="tp-task-title-input" value="' . term_plan_h($task['title']) . '"></div>';
+            . '<input class="tp-task-title-input" value="' . term_plan_h($task['title']) . '" placeholder="عنوان تسک…"></div>';
     } else {
         $title = '<div class="tp-task-title">' . $src
             . '<span class="tp-title-text">' . term_plan_h($task['title']) . '</span></div>';
     }
     $extra = '';
     if ($is_teacher) {
-        $other_on = ($task['method'] === 'Other') ? ' is-on' : '';
+        $methods_arr = is_array($task['methods'] ?? null) ? $task['methods'] : term_plan_parse_methods($task['method'] ?? '');
+        $other_on = in_array('Other', $methods_arr, true) ? ' is-on' : '';
         $mw_req = $task['needs_method'] ? ' is-required' : '';
         $rw_req = $task['needs_remark'] ? ' is-required' : '';
         $extra .= '<div class="tp-method-wrap' . $mw_req . '">';
-        $extra .= '<select class="tp-select" dir="ltr">' . term_plan_method_options_html($task['method']) . '</select>';
+        $extra .= '<div class="tp-method-label">متد(ها) <small>(قابل انتخاب چندتایی)</small></div>';
+        $extra .= term_plan_method_chips_html($methods_arr);
         $extra .= '<div class="tp-custom' . $other_on . '">';
         $extra .= '<input class="tp-input" dir="ltr" placeholder="متد خودتان را بنویسید" value="' . term_plan_h($task['method_custom']) . '">';
-        $extra .= '</div><div class="tp-hint tp-hint-method">انتخاب متد ضروری است</div></div>';
+        $extra .= '</div><div class="tp-hint tp-hint-method">حداقل یک متد انتخاب کنید</div></div>';
         $extra .= '<div class="tp-remark-wrap' . $rw_req . '">';
         $extra .= '<textarea class="tp-textarea" rows="3" placeholder="چرا این تسک انجام نشد؟ چند جمله بنویسید">'
             . term_plan_h($task['teacher_remark']) . '</textarea>';
         $extra .= '<div class="tp-hint tp-hint-remark">نوشتن ریمارک برای ضربدر ضروری است</div></div>';
     } else {
         if ($task['status'] === 'done') {
-            $m = $task['method'] === 'Other' ? ($task['method_custom'] ?: 'Other') : ($task['method'] ?: 'بدون متد');
+            $m = ($task['method_display'] ?? '') !== '' ? $task['method_display'] : 'بدون متد';
             $label = 'معلم: ✓ ' . $m;
         } elseif ($task['status'] === 'missed') {
             $label = 'معلم: ✕ ' . ($task['teacher_remark'] !== '' ? $task['teacher_remark'] : 'بدون ریمارک');
         } else {
             $label = 'معلم هنوز وضعیتی نزده';
         }
-        $extra .= '<div class="tp-readonly-status">' . term_plan_h($label) . '</div>';
+        $extra .= '<div class="tp-readonly-status"><bdi>' . term_plan_h($label) . '</bdi></div>';
     }
     return '<div class="' . $cls . '" data-task-id="' . (int)$task['id'] . '" data-source="'
-        . term_plan_h($task['source']) . '" data-status="' . term_plan_h($task['status']) . '">'
+        . term_plan_h($task['source']) . '" data-status="' . term_plan_h($task['status']) . '" data-method="'
+        . term_plan_h($task['method']) . '">'
         . '<div class="tp-task-row">' . $check
         . '<div class="tp-task-body">' . $title . $extra . '</div>'
         . $del . '</div></div>';

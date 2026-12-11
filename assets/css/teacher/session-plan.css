@@ -103,7 +103,7 @@
 }
 
 .admitted-heading {
-    color: #fda4af !important;
+    color: #93C5FD !important;
     direction: ltr;
     text-align: left;
 }
@@ -247,7 +247,7 @@
 }
 
 .session-action-btn.btn-primary {
-    background: linear-gradient(135deg, #b71c1c, #dc2626) !important;
+    background: linear-gradient(135deg, #b71c1c, #1938B8) !important;
     border-color: transparent !important;
 }
 

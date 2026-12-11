@@ -13,9 +13,9 @@ function ghazal_join_fail($message) {
     header('Content-Type: text/html; charset=utf-8');
     echo '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>ورود به کلاس</title>';
     echo '<style>@font-face{font-family:"YekanBakhFaNum";src:url("/fonts/YekanBakhFaNum-Regular.ttf") format("truetype");font-display:swap}body{font-family:YekanBakhFaNum,Tahoma,sans-serif;background:#08080C;color:#eee;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}';
-    echo '.box{max-width:28rem;background:rgba(14,14,22,.92);border:1px solid rgba(127,29,29,.4);border-radius:24px;padding:28px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.55)}</style></head><body>';
+    echo '.box{max-width:28rem;background:rgba(14,14,22,.92);border:1px solid rgba(25, 56, 184,.4);border-radius:24px;padding:28px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.55)}</style></head><body>';
     echo '<div class="box"><p>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>';
-    echo '<p><a href="classes.php" style="color:#f87171">بازگشت به کلاس‌های من</a></p></div></body></html>';
+    echo '<p><a href="classes.php" style="color:#5B8DEF">بازگشت به کلاس‌های من</a></p></div></body></html>';
     exit;
 }
 

@@ -15,13 +15,13 @@ if ($students) {
     $last_sent = rollcall_study_plan_last_sent($pdo, $ids);
 }
 
-$sms_preview = "اولیا گرامی (فامیلی) برنامه مطالعاتی فرزند شما برای ایشان ارسال گردید .\nپیشاپیش ممنون از همکاری شما\nآموزشگاه زبان های خارجه غزال";
+$sms_preview = "اولیا گرامی (فامیلی) برنامه مطالعاتی فرزند شما برای ایشان ارسال گردید .\nپیشاپیش ممنون از همکاری شما\nآموزشگاه زبان لرن‌مکس";
 ?>
 
 <style>
 .sp-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:16px; }
-.sp-card { background:rgba(14,14,22,.72); border:1px solid rgba(127,29,29,.32); border-radius:20px; color:#fff; backdrop-filter:blur(24px); }
-.sp-card .card-header { background:linear-gradient(90deg,rgba(127,29,29,.55),rgba(190,18,60,.32)); border:0; border-radius:20px 20px 0 0; }
+.sp-card { background:rgba(14,14,22,.72); border:1px solid rgba(25, 56, 184,.32); border-radius:20px; color:#fff; backdrop-filter:blur(24px); }
+.sp-card .card-header { background:linear-gradient(90deg,rgba(25, 56, 184,.55),rgba(21, 42, 140,.32)); border:0; border-radius:20px 20px 0 0; }
 .sp-table { color:#fff; margin:0; }
 .sp-table thead th { white-space:nowrap; background:rgba(255,255,255,.06); }
 .sp-table tbody tr:hover { background:rgba(211,47,47,.12); }

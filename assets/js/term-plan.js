@@ -59,22 +59,68 @@
             });
     }
 
-    function methodOptionsHtml(selected, custom) {
-        let html = '<option value="">انتخاب متد…</option>';
-        methods.forEach(function (m) {
-            html += '<option value="' + m.replace(/"/g, '&quot;') + '"'
-                + (m === selected ? ' selected' : '') + '>' + m + '</option>';
+    function parseMethodList(raw) {
+        if (Array.isArray(raw)) {
+            return raw.map(function (v) { return String(v || '').trim(); }).filter(Boolean);
+        }
+        const s = String(raw || '').trim();
+        if (!s) {
+            return [];
+        }
+        return s.split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+    }
+
+    function hasMethod(list, name) {
+        const want = String(name || '').toLowerCase();
+        return list.some(function (m) { return String(m || '').toLowerCase() === want; });
+    }
+
+    function getSelectedMethods(row) {
+        const out = [];
+        row.querySelectorAll('.tp-method-chip.is-on').forEach(function (btn) {
+            const m = btn.getAttribute('data-method') || '';
+            if (m) out.push(m);
         });
+        return out;
+    }
+
+    function setSelectedMethods(row, list) {
+        row.querySelectorAll('.tp-method-chip').forEach(function (btn) {
+            const m = btn.getAttribute('data-method') || '';
+            const on = hasMethod(list, m);
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    function methodChipsHtml(selectedList) {
+        const list = parseMethodList(selectedList);
+        let html = '<div class="tp-method-chips" dir="ltr">';
+        methods.forEach(function (m) {
+            const on = hasMethod(list, m);
+            html += '<button type="button" class="tp-method-chip' + (on ? ' is-on' : '') + '" data-method="'
+                + m.replace(/"/g, '&quot;') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + m + '</button>';
+        });
+        html += '</div>';
         return html;
     }
 
-    function isOther(val) {
-        return String(val).toLowerCase() === 'other';
+    function formatMethodsDisplay(list, custom) {
+        const arr = parseMethodList(list);
+        if (!arr.length) {
+            return '';
+        }
+        const c = String(custom || '').trim();
+        return arr.map(function (m) {
+            return String(m).toLowerCase() === 'other' ? (c || 'Other') : m;
+        }).join(' · ');
     }
 
     function applyTaskState(row, task) {
+        const mList = Array.isArray(task.methods) ? task.methods : parseMethodList(task.method);
+        const otherOn = hasMethod(mList, 'Other');
         row.dataset.status = task.status || 'pending';
-        row.dataset.method = task.method || '';
+        row.dataset.method = mList.join(', ');
         row.dataset.custom = task.method_custom || '';
         row.classList.toggle('is-done', task.status === 'done');
         row.classList.toggle('is-missed', task.status === 'missed');
@@ -90,13 +136,10 @@
         const methodWrap = row.querySelector('.tp-method-wrap');
         if (methodWrap) {
             methodWrap.classList.toggle('is-required', !!task.needs_method);
-            const sel = methodWrap.querySelector('select');
-            if (sel && task.method) {
-                sel.value = task.method;
-            }
+            setSelectedMethods(row, mList);
             const custom = methodWrap.querySelector('.tp-custom');
             if (custom) {
-                custom.classList.toggle('is-on', isOther(task.method));
+                custom.classList.toggle('is-on', otherOn);
                 const inp = custom.querySelector('input');
                 if (inp) {
                     inp.value = task.method_custom || '';
@@ -114,7 +157,8 @@
         const ro = row.querySelector('.tp-readonly-status');
         if (ro) {
             if (task.status === 'done') {
-                ro.textContent = 'معلم: ✓ ' + (task.method === 'Other' ? (task.method_custom || 'Other') : (task.method || 'بدون متد'));
+                const disp = task.method_display || formatMethodsDisplay(mList, task.method_custom) || 'بدون متد';
+                ro.textContent = 'معلم: ✓ ' + disp;
             } else if (task.status === 'missed') {
                 ro.textContent = 'معلم: ✕ ' + (task.teacher_remark || 'بدون ریمارک');
             } else {
@@ -131,14 +175,14 @@
 
     function saveTeacher(row) {
         const status = row.dataset.status || 'pending';
-        const sel = row.querySelector('.tp-method-wrap select');
+        const selected = getSelectedMethods(row);
         const custom = row.querySelector('.tp-custom input');
         const remark = row.querySelector('.tp-remark-wrap textarea');
         return post({
             action: 'save_check',
             task_id: row.dataset.taskId,
             status: status,
-            method: sel ? sel.value : '',
+            method: selected.join(', '),
             method_custom: custom ? custom.value : '',
             teacher_remark: remark ? remark.value : ''
         }).then(function (data) {
@@ -151,21 +195,24 @@
     }
 
     function taskRowHtml(task, editable) {
+        const canEdit = !!editable || (role === 'teacher' && task.source === 'teacher');
         const src = task.source === 'teacher' ? '<span class="tp-src">معلم</span>' : '';
-        const titleBlock = editable
-            ? '<input class="tp-task-title-input" value="">'
-            : '<div class="tp-task-title"></div>';
-        const del = (editable || task.source === 'teacher')
+        const titleBlock = canEdit
+            ? '<input class="tp-task-title-input" value="" placeholder="عنوان تسک…">'
+            : '<span class="tp-title-text"></span>';
+        const del = canEdit
             ? '<button type="button" class="tp-del" title="حذف">×</button>'
             : '';
+        const mList = Array.isArray(task.methods) ? task.methods : parseMethodList(task.method);
         const teacherBits = role === 'teacher'
             ? (
                 '<div class="tp-method-wrap">' +
-                    '<select class="tp-select" dir="ltr">' + methodOptionsHtml(task.method) + '</select>' +
-                    '<div class="tp-custom' + (isOther(task.method) ? ' is-on' : '') + '">' +
+                    '<div class="tp-method-label">متد(ها) <small>(قابل انتخاب چندتایی)</small></div>' +
+                    methodChipsHtml(mList) +
+                    '<div class="tp-custom' + (hasMethod(mList, 'Other') ? ' is-on' : '') + '">' +
                         '<input class="tp-input" dir="ltr" placeholder="متد خودتان را بنویسید">' +
                     '</div>' +
-                    '<div class="tp-hint tp-hint-method">انتخاب متد ضروری است</div>' +
+                    '<div class="tp-hint tp-hint-method">حداقل یک متد انتخاب کنید</div>' +
                 '</div>' +
                 '<div class="tp-remark-wrap">' +
                     '<textarea class="tp-textarea" rows="3" placeholder="چرا این تسک انجام نشد؟ چند جمله بنویسید"></textarea>' +
@@ -182,7 +229,7 @@
                 '<div class="tp-task-row">' +
                     check +
                     '<div class="tp-task-body">' +
-                        (editable ? '<div class="tp-task-title">' + titleBlock + src + '</div>' : '<div class="tp-task-title">' + src + '<span class="tp-title-text"></span></div>') +
+                        '<div class="tp-task-title">' + src + titleBlock + '</div>' +
                         teacherBits +
                     '</div>' +
                     del +
@@ -196,12 +243,47 @@
         const titleInput = row.querySelector('.tp-task-title-input');
         if (titleInput) {
             titleInput.value = task.title;
+            titleInput.dataset.savedTitle = task.title;
         }
         applyTaskState(row, task);
         return row;
     }
 
     window.tpBuildTaskRow = taskRowHtml;
+
+    root.querySelectorAll('.tp-task-title-input').forEach(function (inp) {
+        inp.dataset.savedTitle = inp.value;
+    });
+
+    function saveTaskTitle(input) {
+        const row = input.closest('.tp-task');
+        if (!row) {
+            return;
+        }
+        const val = (input.value || '').trim();
+        const prev = input.dataset.savedTitle != null ? input.dataset.savedTitle : '';
+        if (!val) {
+            input.value = prev;
+            toast('متن تسک نمی‌تواند خالی باشد.');
+            return;
+        }
+        if (val === prev) {
+            return;
+        }
+        post({
+            action: 'update_task',
+            task_id: row.dataset.taskId,
+            title: val
+        }).then(function (data) {
+            const saved = (data && data.title) ? data.title : val;
+            input.value = saved;
+            input.dataset.savedTitle = saved;
+            toast('عنوان تسک ذخیره شد.');
+        }).catch(function (err) {
+            input.value = prev;
+            toast(err.message);
+        });
+    }
 
     root.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && e.target.classList.contains('tp-add-input')) {
@@ -210,18 +292,55 @@
             if (btn) {
                 btn.click();
             }
+            return;
+        }
+        if (e.key === 'Enter' && e.target.classList.contains('tp-task-title-input')) {
+            e.preventDefault();
+            e.target.blur();
+            return;
+        }
+        if (e.key === 'Enter' && e.target.closest('.tp-custom input')) {
+            e.preventDefault();
+            e.target.blur();
         }
     });
 
     root.addEventListener('click', function (e) {
+        const chip = e.target.closest('.tp-method-chip');
+        if (chip && role === 'teacher') {
+            const row = chip.closest('.tp-task');
+            const nowOn = !chip.classList.contains('is-on');
+            chip.classList.toggle('is-on', nowOn);
+            chip.setAttribute('aria-pressed', nowOn ? 'true' : 'false');
+            const selected = getSelectedMethods(row);
+            const otherOn = hasMethod(selected, 'Other');
+            const custom = row.querySelector('.tp-custom');
+            const customInp = custom ? custom.querySelector('input') : null;
+            if (custom) {
+                custom.classList.toggle('is-on', otherOn);
+            }
+            if (!otherOn && customInp) {
+                customInp.value = '';
+            }
+            const needsMethod = (row.dataset.status === 'done') && (!selected.length || (otherOn && !(customInp && customInp.value.trim())));
+            row.classList.toggle('needs-method', needsMethod);
+            const mw = row.querySelector('.tp-method-wrap');
+            if (mw) mw.classList.toggle('is-required', needsMethod);
+            if (otherOn && customInp && !customInp.value.trim()) {
+                customInp.focus();
+                return;
+            }
+            saveTeacher(row);
+            return;
+        }
+
         const check = e.target.closest('.tp-check');
         if (check && role === 'teacher' && check.tagName === 'BUTTON') {
             const row = check.closest('.tp-task');
             const next = nextStatus(row.dataset.status || 'pending');
             row.dataset.status = next;
             if (next !== 'done') {
-                const sel = row.querySelector('select');
-                if (sel) sel.value = '';
+                setSelectedMethods(row, []);
                 const custom = row.querySelector('.tp-custom');
                 if (custom) {
                     custom.classList.remove('is-on');
@@ -235,9 +354,10 @@
             }
             applyTaskState(row, {
                 status: next,
-                method: row.querySelector('select') ? row.querySelector('select').value : '',
+                methods: next === 'done' ? getSelectedMethods(row) : [],
+                method: '',
                 method_custom: '',
-                teacher_remark: next === 'missed' ? '' : '',
+                teacher_remark: '',
                 needs_method: next === 'done',
                 needs_remark: next === 'missed'
             });
@@ -248,12 +368,23 @@
         const del = e.target.closest('.tp-del');
         if (del) {
             const row = del.closest('.tp-task');
-            if (!confirm('این تسک حذف شود؟')) {
+            if (del.dataset.confirming !== '1') {
+                del.dataset.confirming = '1';
+                del.classList.add('is-confirming');
+                del.textContent = 'حذف؟';
+                clearTimeout(del._ct);
+                del._ct = setTimeout(function () {
+                    del.dataset.confirming = '';
+                    del.classList.remove('is-confirming');
+                    del.textContent = '×';
+                }, 3200);
                 return;
             }
+            clearTimeout(del._ct);
             post({ action: 'delete_task', task_id: row.dataset.taskId })
                 .then(function () {
                     row.remove();
+                    toast('تسک حذف شد.');
                 })
                 .catch(function (err) { toast(err.message); });
             return;
@@ -277,25 +408,9 @@
                 const list = session.querySelector('.tp-tasks');
                 const empty = list.querySelector('.tp-no-tasks');
                 if (empty) empty.remove();
-                list.appendChild(taskRowHtml(data.task, role === 'supervisor'));
+                list.appendChild(taskRowHtml(data.task, true));
                 input.value = '';
             }).catch(function (err) { toast(err.message); });
-        }
-    });
-
-    root.addEventListener('change', function (e) {
-        const sel = e.target.closest('.tp-method-wrap select');
-        if (sel) {
-            const row = sel.closest('.tp-task');
-            const custom = row.querySelector('.tp-custom');
-            custom.classList.toggle('is-on', isOther(sel.value));
-            if (isOther(sel.value)) {
-                const inp = custom.querySelector('input');
-                if (inp) inp.focus();
-                return;
-            }
-            saveTeacher(row);
-            return;
         }
     });
 
@@ -310,13 +425,8 @@
             saveTeacher(row);
             return;
         }
-        if (role === 'supervisor' && e.target.closest('.tp-task-title-input')) {
-            const row = e.target.closest('.tp-task');
-            post({
-                action: 'update_task',
-                task_id: row.dataset.taskId,
-                title: e.target.value
-            }).catch(function (err) { toast(err.message); });
+        if (e.target.closest('.tp-task-title-input')) {
+            saveTaskTitle(e.target);
             return;
         }
         if (role === 'supervisor' && e.target.closest('.tp-sup-remark')) {

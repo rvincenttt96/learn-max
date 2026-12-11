@@ -5,11 +5,13 @@
  * Default session length is 90 minutes when only a start time is stored.
  */
 
+// Always load weekday helpers first. An earlier stub may define class_live_dot
+// without schedule-days; returning before this require leaves matches_class undefined.
+require_once __DIR__ . '/schedule-days.php';
+
 if (function_exists('class_live_dot')) {
     return;
 }
-
-require_once __DIR__ . '/schedule-days.php';
 
 function class_live_now($now = null) {
     date_default_timezone_set('Asia/Tehran');

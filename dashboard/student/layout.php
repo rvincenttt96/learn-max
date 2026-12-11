@@ -4,7 +4,8 @@
 require_once '../../includes/auth.php';
 require_once '../../includes/db.php';
 require_once '../../includes/terms.php';
-require_once '../../includes/class-live.php'; 
+require_once '../../includes/class-live.php';
+require_once __DIR__ . '/lang.php'; 
 if (!function_exists('ghazal_error_report') && is_file(__DIR__ . '/../../includes/error-log.php')) {
     require_once __DIR__ . '/../../includes/error-log.php';
 }
@@ -36,6 +37,10 @@ if (!isset($current_page) || $current_page === '') {
 $lg_nav_aliases = [
     'join-online.php' => 'classes.php',
     'bookstore-order.php' => 'bookstore.php',
+    'bookstore-pay.php' => 'bookstore.php',
+    'bookstore-callback.php' => 'bookstore.php',
+    'tuition-pay.php' => 'tuition.php',
+    'tuition-callback.php' => 'tuition.php',
     'quiz.php' => 'quizzes.php',
     'assignment.php' => 'assignments.php',
     'psych-take.php' => 'psych-tests.php',
@@ -55,7 +60,7 @@ if (isset($lg_nav_aliases[$current_page])) {
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="../../assets/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link href="../../assets/css/dashboard-style.css?v=<?= time() ?>" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lg27" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-edu1" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icons/android-chrome-192x192.png">
 <meta name="theme-color" content="#08080C">
@@ -142,21 +147,29 @@ if ('serviceWorker' in navigator) {
         z-index: 1000;
     }
     .btn-menu {
-        background: rgba(255,255,255,0.2);
-        border: none;
+        background: rgba(25, 56, 184, 0.55);
+        border: 1px solid rgba(81, 181, 178, 0.45);
         width: 40px;
         height: 40px;
-        border-radius: 8px;
+        border-radius: 12px;
         color: white;
         font-size: 1.2rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        user-select: none;
+        transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .btn-menu:hover {
-        background: rgba(255,255,255,0.3);
-        transform: scale(1.05);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-menu:hover {
+            background: rgba(25, 56, 184, 0.78);
+        }
+    }
+    .btn-menu:active,
+    .btn-menu.is-pressed {
+        transform: scale(0.97);
     }
     .navbar-brand {
         margin: 0 auto;
@@ -177,19 +190,25 @@ if ('serviceWorker' in navigator) {
     /* ============= منوی موبایل overlay ============= */
     .mobile-sidebar {
         position: fixed;
-        top: 0;
-        right: -280px;
+        top: var(--mobile-nav-h, 64px);
+        right: 0;
         left: auto;
-        width: 280px;
-        height: 100vh;
-        transform: none;
-        transition: right 0.3s ease;
-        z-index: 1040;
+        bottom: 0;
+        width: min(280px, 86vw);
+        height: calc(100dvh - var(--mobile-nav-h, 64px));
+        max-height: calc(100dvh - var(--mobile-nav-h, 64px));
+        transform: translate3d(105%, 0, 0);
+        transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+        z-index: 1100;
         overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        visibility: hidden;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
     }
     .mobile-sidebar.show {
-        right: 0;
-        transform: none;
+        transform: translate3d(0, 0, 0);
+        visibility: visible;
     }
     .mobile-sidebar .sidebar-header {
         padding: 20px 16px;
@@ -207,7 +226,7 @@ if ('serviceWorker' in navigator) {
         width: 100%;
         height: 100%;
         background: rgba(0,0,0,0.5);
-        z-index: 1000;
+        z-index: 1090;
         display: none;
     }
     .sidebar-backdrop.show {
@@ -236,7 +255,7 @@ if ('serviceWorker' in navigator) {
         <div class="container-fluid">
             <div class="d-flex justify-content-between align-items-center w-100">
 				<div class="col">             
-				   <button class="btn btn-menu" id="mobileMenuToggle">
+				   <button type="button" class="btn btn-menu" id="mobileMenuToggle" aria-label="منو" aria-controls="mobileSidebar" aria-expanded="false">
                     ☰
                 </button>
 				</div>
@@ -303,6 +322,12 @@ if ('serviceWorker' in navigator) {
         <span class="nav-icon">
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path opacity=".4" fill="currentColor" d="M160 160C160 142.3 174.3 128 192 128L544 128C561.7 128 576 142.3 576 160L576 448C576 465.7 561.7 480 544 480L322.1 480C307 448.6 280.6 423.6 248.1 410.4C263.1 389.4 271.9 363.7 271.9 336C271.9 270.7 223 216.9 159.9 209L159.9 160zM292.7 292.7C286.5 298.9 286.5 309.1 292.7 315.3L340.7 363.3C343.7 366.3 347.8 368 352 368C356.2 368 360.3 366.3 363.3 363.3L480 246.6L480 304C480 312.8 487.2 320 496 320C504.8 320 512 312.8 512 304L512 208C512 199.2 504.8 192 496 192L400 192C391.2 192 384 199.2 384 208C384 216.8 391.2 224 400 224L457.4 224L352 329.4L315.3 292.7C309.1 286.5 298.9 286.5 292.7 292.7z"/><path fill="currentColor" d="M192 128L544 128C561.7 128 576 142.3 576 160L576 448C576 465.7 561.7 480 544 480L322.1 480C326.9 490.1 330.6 500.8 333 512L544 512C579.3 512 608 483.3 608 448L608 160C608 124.7 579.3 96 544 96L192 96C156.7 96 128 124.7 128 160L128 209C133.2 208.3 138.6 208 144 208C149.4 208 154.8 208.3 160 209L160 160C160 142.3 174.3 128 192 128zM400 192C391.2 192 384 199.2 384 208C384 216.8 391.2 224 400 224L457.4 224L352 329.4L315.3 292.7C309.1 286.5 298.9 286.5 292.7 292.7C286.5 298.9 286.5 309.1 292.7 315.3L340.7 363.3C343.7 366.3 347.8 368 352 368C356.2 368 360.3 366.3 363.3 363.3L480 246.6L480 304C480 312.8 487.2 320 496 320C504.8 320 512 312.8 512 304L512 208C512 199.2 504.8 192 496 192L400 192zM144 288C170.5 288 192 309.5 192 336C192 362.5 170.5 384 144 384C117.5 384 96 362.5 96 336C96 309.5 117.5 288 144 288zM144 416C188.2 416 224 380.2 224 336C224 291.8 188.2 256 144 256C99.8 256 64 291.8 64 336C64 380.2 99.8 416 144 416zM0 544L0 560C0 568.8 7.2 576 16 576C24.8 576 32 568.8 32 560L32 544C32 508.7 60.7 480 96 480L192 480C227.3 480 256 508.7 256 544L256 560C256 568.8 263.2 576 272 576C280.8 576 288 568.8 288 560L288 544C288 491 245 448 192 448L96 448C43 448 0 491 0 544z"/></svg>
 		</span> Report Card
+    </a>
+    <a href="tuition.php" class="nav-item <?= $current_page == 'tuition.php' ? 'active' : '' ?>">
+        <span class="nav-icon">💳</span> ثبت‌نام و شهریه
+    </a>
+    <a href="announcements.php" class="nav-item <?= $current_page == 'announcements.php' ? 'active' : '' ?>">
+        <span class="nav-icon">📣</span> اطلاعیه‌ها
     </a>
     <a href="bookstore.php" class="nav-item <?= $current_page == 'bookstore.php' ? 'active' : '' ?>">
         <span class="nav-icon">
@@ -384,6 +409,12 @@ if ('serviceWorker' in navigator) {
         <span class="nav-icon">
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path opacity=".4" fill="currentColor" d="M160 160C160 142.3 174.3 128 192 128L544 128C561.7 128 576 142.3 576 160L576 448C576 465.7 561.7 480 544 480L322.1 480C307 448.6 280.6 423.6 248.1 410.4C263.1 389.4 271.9 363.7 271.9 336C271.9 270.7 223 216.9 159.9 209L159.9 160zM292.7 292.7C286.5 298.9 286.5 309.1 292.7 315.3L340.7 363.3C343.7 366.3 347.8 368 352 368C356.2 368 360.3 366.3 363.3 363.3L480 246.6L480 304C480 312.8 487.2 320 496 320C504.8 320 512 312.8 512 304L512 208C512 199.2 504.8 192 496 192L400 192C391.2 192 384 199.2 384 208C384 216.8 391.2 224 400 224L457.4 224L352 329.4L315.3 292.7C309.1 286.5 298.9 286.5 292.7 292.7z"/><path fill="currentColor" d="M192 128L544 128C561.7 128 576 142.3 576 160L576 448C576 465.7 561.7 480 544 480L322.1 480C326.9 490.1 330.6 500.8 333 512L544 512C579.3 512 608 483.3 608 448L608 160C608 124.7 579.3 96 544 96L192 96C156.7 96 128 124.7 128 160L128 209C133.2 208.3 138.6 208 144 208C149.4 208 154.8 208.3 160 209L160 160C160 142.3 174.3 128 192 128zM400 192C391.2 192 384 199.2 384 208C384 216.8 391.2 224 400 224L457.4 224L352 329.4L315.3 292.7C309.1 286.5 298.9 286.5 292.7 292.7C286.5 298.9 286.5 309.1 292.7 315.3L340.7 363.3C343.7 366.3 347.8 368 352 368C356.2 368 360.3 366.3 363.3 363.3L480 246.6L480 304C480 312.8 487.2 320 496 320C504.8 320 512 312.8 512 304L512 208C512 199.2 504.8 192 496 192L400 192zM144 288C170.5 288 192 309.5 192 336C192 362.5 170.5 384 144 384C117.5 384 96 362.5 96 336C96 309.5 117.5 288 144 288zM144 416C188.2 416 224 380.2 224 336C224 291.8 188.2 256 144 256C99.8 256 64 291.8 64 336C64 380.2 99.8 416 144 416zM0 544L0 560C0 568.8 7.2 576 16 576C24.8 576 32 568.8 32 560L32 544C32 508.7 60.7 480 96 480L192 480C227.3 480 256 508.7 256 544L256 560C256 568.8 263.2 576 272 576C280.8 576 288 568.8 288 560L288 544C288 491 245 448 192 448L96 448C43 448 0 491 0 544z"/></svg>
 		</span> Report Card
+    </a>
+    <a href="tuition.php" class="nav-item <?= $current_page == 'tuition.php' ? 'active' : '' ?>">
+        <span class="nav-icon">💳</span> ثبت‌نام و شهریه
+    </a>
+    <a href="announcements.php" class="nav-item <?= $current_page == 'announcements.php' ? 'active' : '' ?>">
+        <span class="nav-icon">📣</span> اطلاعیه‌ها
     </a>
     <a href="bookstore.php" class="nav-item <?= $current_page == 'bookstore.php' ? 'active' : '' ?>">
         <span class="nav-icon">

@@ -223,7 +223,7 @@
     min-height: 1.4em;
 }
 .bookstore-status.is-ok { color: #86efac; }
-.bookstore-status.is-err { color: #fca5a5; }
+.bookstore-status.is-err { color: #7DD3D1; }
 .bookstore-history {
     display: grid;
     gap: 12px;
@@ -267,7 +267,7 @@
 }
 .bookstore-badge.is-wait { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
 .bookstore-badge.is-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-.bookstore-badge.is-off { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+.bookstore-badge.is-off { background: rgba(248, 113, 113, 0.18); color: #7DD3D1; }
 .bookstore-meta {
     margin: 0;
     font-size: 0.8rem;

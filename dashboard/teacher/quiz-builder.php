@@ -50,7 +50,7 @@ $boot = [
 ];
 $need_course = $level_key !== '' ? quiz_builder_course_for_level($level_key) : null;
 ?>
-<link href="../../assets/css/quiz-builder.css?v=qb9" rel="stylesheet">
+<link href="../../assets/css/quiz-builder.css?v=qb10" rel="stylesheet">
 <div class="qb-page" data-qb-teacher data-boot="<?= quiz_builder_h(json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
     <div class="qb-head">
         <div>
@@ -166,7 +166,7 @@ $need_course = $level_key !== '' ? quiz_builder_course_for_level($level_key) : n
                     </label>
                     <label class="qb-field">
                         <span>تا صفحه</span>
-                        <input type="number" name="page_to" id="qbTo" min="1" value="8">
+                        <input type="number" name="page_to" id="qbTo" min="1" value="4">
                     </label>
                     <label class="qb-field">
                         <span>سختی</span>
@@ -190,7 +190,7 @@ $need_course = $level_key !== '' ? quiz_builder_course_for_level($level_key) : n
                     <?php endforeach; ?>
                 </div>
                 <button type="submit" class="qb-btn qb-btn-red" id="qbGenBtn">ساخت با هوش مصنوعی</button>
-                <p class="qb-hint">صفحه را انتخاب کنید؛ برای Quiz 7 از همان صفحات یک تاپیک رایتینگ می‌سازد تا دانش‌آموز چند خط بنویسد. نمره کوییز بعد از تحویل در Quiz Marks می‌آید.</p>
+                <p class="qb-hint">حداکثر ۸ صفحه در هر ساخت؛ محدوده کوچک‌تر سؤال دقیق‌تری می‌دهد. برای Quiz 7 از همان صفحات یک تاپیک رایتینگ ساخته می‌شود. اگر سؤال خوب بود، گزارش تکی یا گزارش کل کوییز را به کانال کوییز چک بفرستید.</p>
             </form>
         <?php endif; ?>
         <?php endif; ?>
@@ -198,7 +198,7 @@ $need_course = $level_key !== '' ? quiz_builder_course_for_level($level_key) : n
         <div class="qb-alert" id="qbAlert" hidden></div>
         <div class="qb-progress" id="qbProgress" hidden>
             <div class="qb-progress-bar"></div>
-            <span id="qbProgressText">در حال ساخت سؤال‌ها از صفحه‌های کتاب…</span>
+            <span id="qbProgressText">در حال استخراج نکته‌های درس و ساخت سؤال‌ها…</span>
         </div>
 
         <section class="qb-exams" id="qbExams">
@@ -208,5 +208,5 @@ $need_course = $level_key !== '' ? quiz_builder_course_for_level($level_key) : n
         </section>
     <?php endif; ?>
 </div>
-<script src="../../assets/js/quiz-builder.js?v=qb4"></script>
+<script src="../../assets/js/quiz-builder.js?v=qb5"></script>
 <?php require_once 'layout-end.php'; ?>

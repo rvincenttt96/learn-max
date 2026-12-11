@@ -625,12 +625,12 @@ function supervisor_ai_observation_forms(PDO $pdo, $class_query = '', $missing_o
         $id = (int)$matches[0]['id'];
         $st = $pdo->prepare("
             SELECT c.title, u.full_name AS teacher_name,
-                   of.date, of.observer_name, of.strengths, of.areas_for_improvement, of.suggestions
+                   obs.date, obs.observer_name, obs.strengths, obs.areas_for_improvement, obs.suggestions
             FROM classes c
             LEFT JOIN users u ON c.teacher_id = u.id
-            LEFT JOIN observation_forms of ON of.class_id = c.id
+            LEFT JOIN observation_forms obs ON obs.class_id = c.id
             WHERE c.id = ?
-            ORDER BY of.id DESC
+            ORDER BY obs.id DESC
             LIMIT 3
         ");
         $st->execute([$id]);
@@ -641,9 +641,9 @@ function supervisor_ai_observation_forms(PDO $pdo, $class_query = '', $missing_o
         FROM classes c
         JOIN terms t ON c.term_id = t.id
         LEFT JOIN users u ON c.teacher_id = u.id
-        LEFT JOIN observation_forms of ON of.class_id = c.id
+        LEFT JOIN observation_forms obs ON obs.class_id = c.id
         WHERE c.is_deleted = 0 AND IFNULL(c.is_archived, 0) = 0 AND " . term_sql_teaching('t') . "
-          AND of.id IS NULL
+          AND obs.id IS NULL
         ORDER BY c.title
     ");
     $rows = $st ? $st->fetchAll(PDO::FETCH_ASSOC) : [];

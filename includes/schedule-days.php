@@ -5,7 +5,28 @@
  * Legacy values even/odd still resolve for older rows.
  */
 
-if (function_exists('schedule_days_normalize')) {
+// Old partial copies may define normalize without matches_class.
+// Only skip the full bootstrap when the complete API is present.
+if (function_exists('schedule_days_normalize') && function_exists('schedule_days_matches_class')) {
+    return;
+}
+
+if (function_exists('schedule_days_normalize') && !function_exists('schedule_days_matches_class')) {
+    /**
+     * Compatibility shim when an older schedule-days.php was already loaded.
+     */
+    function schedule_days_matches_class(array $class, $now = null): bool
+    {
+        $type = (string) ($class['schedule_type'] ?? '');
+        $classType = strtolower(trim((string) ($class['class_type'] ?? '')));
+        if (($type === '' || $type === 'private' || strpos($type, 'خصوصی') !== false) && $classType === 'private') {
+            $today = function_exists('schedule_days_today_code') ? schedule_days_today_code($now) : null;
+            return in_array($today, ['sat', 'mon', 'wed'], true);
+        }
+        return function_exists('schedule_days_matches')
+            ? schedule_days_matches($type, $now)
+            : false;
+    }
     return;
 }
 

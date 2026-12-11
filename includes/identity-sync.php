@@ -44,7 +44,17 @@ function identity_is_file_number($code) {
 
 function identity_alocom_passwords($code) {
     $code = identity_normalize_code($code);
-    return [$code, 'Ghazal' . $code];
+    // Preferred Learn Max pattern first; keep plain + legacy Ghazal for migration.
+    $preferred = 'Max' . $code;
+    $out = [$preferred];
+    if ($code !== '' && $code !== $preferred) {
+        $out[] = $code;
+    }
+    $legacy = 'Ghazal' . $code;
+    if ($legacy !== $preferred && $legacy !== $code) {
+        $out[] = $legacy;
+    }
+    return $out;
 }
 
 function identity_normalize_code($code) {

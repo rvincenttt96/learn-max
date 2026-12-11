@@ -45,6 +45,17 @@ try {
         );
         term_plan_json(['success' => true, 'task' => $task]);
     }
+    if ($action === 'update_task') {
+        $saved_title = term_plan_update_task_title(
+            $pdo,
+            (int)($_POST['task_id'] ?? 0),
+            $class_id,
+            $_POST['title'] ?? '',
+            'teacher',
+            $teacher_id
+        );
+        term_plan_json(['success' => true, 'title' => $saved_title]);
+    }
     if ($action === 'delete_task') {
         term_plan_delete_task($pdo, (int)($_POST['task_id'] ?? 0), $class_id, 'teacher', $teacher_id);
         term_plan_json(['success' => true]);

@@ -4,8 +4,10 @@ require_once '../../includes/auth.php';
 require_once '../../includes/db.php';
 require_once '../../includes/term-plan.php';
 require_once '../../includes/quiz-builder.php';
+require_once '../../includes/quiz-pdf.php';
 require_once '../../includes/quiz-student.php';
 require_once '../../includes/quiz-ai.php';
+require_once '../../includes/quiz-feedback.php';
 require_role('teacher');
 
 quiz_builder_ensure_schema($pdo);
@@ -71,8 +73,9 @@ try {
             throw new Exception('شماره صفحه شروع از تعداد صفحات کتاب بیشتر است.');
         }
         $to = min($to, $pages);
-        if (($to - $from) > 24) {
-            throw new Exception('حداکثر ۲۵ صفحه در هر ساخت.');
+        $span = quiz_builder_max_pages();
+        if (($to - $from + 1) > $span) {
+            throw new Exception('حداکثر ' . $span . ' صفحه در هر ساخت. محدوده را کوچک‌تر کنید.');
         }
         $diff_key = trim((string)($_POST['difficulty'] ?? 'medium'));
         $diffs = quiz_builder_difficulties();
@@ -80,7 +83,8 @@ try {
             $diff_key = 'medium';
         }
         $excerpt = quiz_builder_excerpt($pdo, (int)$book['id'], $from, $to);
-        $payload = quiz_ai_generate($excerpt, $tpl, $level_key, $diff_key);
+        $examples = quiz_feedback_fewshot($pdo, $level_key, (int)$tpl['no']);
+        $payload = quiz_ai_generate($excerpt, $tpl, $level_key, $diff_key, $examples);
         $exam_id = quiz_builder_save_exam($pdo, [
             'class_id' => $class_id,
             'teacher_id' => $teacher_id,
@@ -145,16 +149,23 @@ try {
             throw new Exception((($tpl['kinds'] ?? '') === 'writing') ? 'تاپیک پیدا نشد.' : 'سؤال پیدا نشد.');
         }
         $excerpt = quiz_builder_excerpt($pdo, (int)$book['id'], (int)$exam['page_from'], (int)$exam['page_to']);
+        $facts = is_array($payload['_facts'] ?? null) ? $payload['_facts'] : [];
+        $examples = quiz_feedback_fewshot($pdo, $level_key, (int)$tpl['no']);
         $new = quiz_ai_replace_one(
             $excerpt,
             $tpl,
             $level_key,
             (string)$exam['difficulty'],
             $payload['questions'],
-            $old
+            $old,
+            $facts,
+            $examples
         );
         $new['id'] = $qid;
         $payload['questions'][$idx] = $new;
+        if ($facts) {
+            $payload['_facts'] = $facts;
+        }
         if (($tpl['kinds'] ?? '') === 'writing') {
             $payload = quiz_builder_force_writing_topic($payload, $tpl);
         }
@@ -273,6 +284,40 @@ try {
             'success' => true,
             'message' => 'نمره رایتینگ ثبت شد.',
             'results' => quiz_student_exam_results($pdo, $exam),
+        ]);
+    }
+
+    if ($action === 'report') {
+        $exam = quiz_builder_find_exam($pdo, (int)($_POST['exam_id'] ?? 0), $teacher_id);
+        if (!$exam) {
+            throw new Exception('آزمون پیدا نشد.');
+        }
+        $class = term_plan_find_class($pdo, (int)$exam['class_id'], $teacher_id);
+        if (!$class) {
+            throw new Exception('کلاس یافت نشد.');
+        }
+        $book = quiz_builder_find_book($pdo, (int)$exam['book_id']);
+        $exam['book_name'] = $book ? (string)$book['original_name'] : '';
+        $exam['level_key'] = quiz_builder_detect_level_key($class['title'] ?? '');
+        $tpl = quiz_builder_template((int)$exam['template_no']);
+        $exam['template_label'] = $tpl ? (string)$tpl['label'] : ('Quiz ' . (int)$exam['template_no']);
+        $overlay = json_decode((string)($_POST['questions_json'] ?? ''), true);
+        if (!is_array($overlay)) {
+            $overlay = [];
+        }
+        $out = quiz_feedback_report(
+            $pdo,
+            $exam,
+            (string)($_POST['scope'] ?? 'question'),
+            (string)($_POST['question_id'] ?? ''),
+            $overlay
+        );
+        quiz_builder_json([
+            'success' => true,
+            'message' => ((string)($out['scope'] ?? '') === 'quiz')
+                ? 'گزارش کل کوییز به کانال کوییز چک ارسال شد.'
+                : 'گزارش این سؤال به کانال کوییز چک ارسال شد.',
+            'report_id' => (int)($out['report_id'] ?? 0),
         ]);
     }
 

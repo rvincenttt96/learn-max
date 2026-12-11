@@ -54,6 +54,18 @@ function quizzes_ensure_schema(PDO $pdo) {
     } catch (Exception $e) {
         error_log('student_quizzes quiz_10: ' . $e->getMessage());
     }
+    try {
+        $cols = $pdo->query('SHOW COLUMNS FROM supervisor_scores')->fetchAll(PDO::FETCH_COLUMN);
+        $have = array_flip($cols ?: []);
+        if (!isset($have['is_submitted'])) {
+            $pdo->exec("ALTER TABLE supervisor_scores ADD COLUMN is_submitted TINYINT(1) NOT NULL DEFAULT 0");
+        }
+        if (!isset($have['submitted_at'])) {
+            $pdo->exec("ALTER TABLE supervisor_scores ADD COLUMN submitted_at DATETIME NULL DEFAULT NULL");
+        }
+    } catch (Exception $e) {
+        error_log('supervisor_scores ensure: ' . $e->getMessage());
+    }
 }
 
 function quizzes_filled($value) {

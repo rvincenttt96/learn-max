@@ -30,16 +30,27 @@ function alocom_readable_username($panel_username) {
     return $u;
 }
 
+function alocom_password_prefix() {
+    return 'Max';
+}
+
 function alocom_readable_password($username) {
-    return (string) $username;
+    // Learn Max pattern: Max + شماره پرونده (legacy Ghazal was Ghazal + code).
+    return alocom_password_prefix() . (string) $username;
 }
 
 function alocom_password_candidates($username) {
     $username = (string) $username;
-    $out = [$username];
-    $with_prefix = 'Ghazal' . $username;
-    if ($with_prefix !== $username) {
-        $out[] = $with_prefix;
+    $preferred = alocom_readable_password($username);
+    $out = [$preferred];
+    // Older Learn Max / plain file-number passwords.
+    if ($username !== '' && $username !== $preferred) {
+        $out[] = $username;
+    }
+    // Legacy Ghazal-era passwords still accepted while migrating accounts.
+    $legacy = 'Ghazal' . $username;
+    if ($legacy !== '' && $legacy !== $preferred && $legacy !== $username) {
+        $out[] = $legacy;
     }
     return $out;
 }
@@ -426,7 +437,8 @@ function alocom_ensure_student_account(PDO $pdo, array $student) {
             alocom_log('rename/activate ' . ($existing['username'] ?? '') . ' -> ' . $username . ': ' . $e->getMessage());
             $existing = alocom_find_user_by_username($username) ?: $existing;
         }
-        $want_reset = !$saved || !in_array((string)($saved['password_plain'] ?? ''), $candidates, true);
+        $preferred = alocom_readable_password($username);
+        $want_reset = !$saved || (string)($saved['password_plain'] ?? '') !== $preferred;
         if ($want_reset) {
             $password = alocom_try_set_password((int)$existing['id'], $candidates);
         } else {
@@ -1321,14 +1333,15 @@ function alocom_revoke_student_account(PDO $pdo, array $student, array $events =
         }
     }
     try {
-        $want_reset = !$saved || !in_array((string)($saved['password_plain'] ?? ''), $candidates, true);
+        $preferred = alocom_readable_password($username);
+        $want_reset = !$saved || (string)($saved['password_plain'] ?? '') !== $preferred;
         if ($want_reset) {
             $password = alocom_try_set_password((int)$existing['id'], $candidates);
         } else {
             $password = (string)$saved['password_plain'];
         }
     } catch (Exception $e) {
-        $password = (string)($saved['password_plain'] ?? ($candidates[1] ?? $candidates[0] ?? ''));
+        $password = (string)($saved['password_plain'] ?? ($candidates[0] ?? ''));
         alocom_log('revoke password ' . $username . ': ' . $e->getMessage());
     }
     alocom_store_credential($pdo, (int)$student['id'], (int)$existing['id'], $username !== '' ? $username : (string)$existing['username'], $password);

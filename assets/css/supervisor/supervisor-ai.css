@@ -6,22 +6,26 @@
 
 .sai-toggle {
     position: fixed;
-    left: 20px;
-    bottom: 20px;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
     z-index: 1400;
     width: 56px;
     height: 56px;
-    border: 1px solid rgba(239, 68, 68, 0.45);
+    border: 1px solid rgba(81, 181, 178, 0.55);
     border-radius: 18px;
-    background: rgba(12, 10, 16, 0.72);
-    color: #fecaca;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(220, 38, 38, 0.25);
+    background: rgba(12, 14, 22, 0.78);
+    color: #7DD3D1;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(25, 56, 184, 0.28);
     backdrop-filter: blur(12px) saturate(140%);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .sai-toggle svg {
@@ -29,37 +33,29 @@
     height: 26px;
 }
 
-.sai-toggle:hover {
-    border-color: rgba(248, 113, 113, 0.8);
-    color: #fff;
+@media (hover: hover) and (pointer: fine) {
+    .sai-toggle:hover {
+        border-color: rgba(81, 181, 178, 0.9);
+        background: rgba(25, 56, 184, 0.35);
+        color: #fff;
+    }
+}
+
+.sai-toggle:active {
+    transform: scale(0.97);
 }
 
 .sai-panel {
     position: fixed;
-    left: 20px;
-    bottom: 88px;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(88px + env(safe-area-inset-bottom));
     z-index: 1400;
     width: min(400px, calc(100vw - 24px));
     height: min(560px, calc(100dvh - 120px));
     display: none;
     flex-direction: column;
     border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(8, 10, 16, 0.78);
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-    overflow: hidden;
-}
-    left: 20px;
-    bottom: 88px;
-    z-index: 1400;
-    width: min(400px, calc(100vw - 24px));
-    height: min(560px, calc(100dvh - 120px));
-    display: none;
-    flex-direction: column;
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(81, 181, 178, 0.28);
     background: rgba(8, 10, 16, 0.78);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -109,8 +105,8 @@
 }
 
 .sai-stat.is-dislike {
-    border-color: rgba(248, 113, 113, 0.4);
-    color: #fecaca;
+    border-color: rgba(81, 181, 178, 0.4);
+    color: #BFDBFE;
 }
 
 .sai-turn {
@@ -148,13 +144,13 @@
 
 .sai-act:hover {
     color: #fff;
-    border-color: rgba(248, 113, 113, 0.55);
+    border-color: rgba(81, 181, 178, 0.55);
 }
 
 .sai-act.is-on {
     color: #fff;
-    border-color: rgba(248, 113, 113, 0.7);
-    background: rgba(190, 18, 60, 0.45);
+    border-color: rgba(25, 56, 184, 0.7);
+    background: rgba(21, 42, 140, 0.45);
 }
 
 .sai-act-like.is-on {
@@ -184,8 +180,8 @@
 }
 
 .sai-toast.is-err {
-    background: rgba(127, 29, 29, 0.94);
-    color: #fecaca;
+    background: rgba(25, 56, 184, 0.94);
+    color: #BFDBFE;
 }
 
 .sai-toast.is-out {
@@ -234,13 +230,13 @@
 
 .sai-bubble.is-user {
     align-self: flex-end;
-    background: rgba(190, 18, 60, 0.72);
+    background: rgba(21, 42, 140, 0.72);
     color: #fff;
 }
 
 .sai-bubble.is-err {
-    background: rgba(127, 29, 29, 0.45);
-    color: #fecaca;
+    background: rgba(25, 56, 184, 0.45);
+    color: #BFDBFE;
 }
 
 .sai-chips {
@@ -261,7 +257,7 @@
 }
 
 .sai-chip:hover {
-    border-color: rgba(248, 113, 113, 0.55);
+    border-color: rgba(81, 181, 178, 0.55);
     color: #fff;
 }
 
@@ -287,13 +283,13 @@
 
 .sai-form textarea:focus {
     outline: none;
-    border-color: rgba(248, 113, 113, 0.55);
+    border-color: rgba(81, 181, 178, 0.55);
 }
 
 .sai-form button {
     border: 0;
     border-radius: 12px;
-    background: #be123c;
+    background: #152A8C;
     color: #fff;
     padding: 0 14px;
     font-weight: 700;

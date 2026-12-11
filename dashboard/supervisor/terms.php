@@ -558,13 +558,13 @@ if ($active_tab == 'archived') {
 .form-select, .form-control {
     background-color: #12121C !important;
     color: #ffffff !important;
-    border: 1px solid rgba(127, 29, 29, 0.32) !important;
+    border: 1px solid rgba(25, 56, 184, 0.32) !important;
 }
 .form-select:focus, .form-control:focus {
     background-color: #12121C !important;
     color: #ffffff !important;
     border-color: #ef4444 !important;
-    box-shadow: 0 0 0 0.25rem rgba(220, 38, 38, 0.22) !important;
+    box-shadow: 0 0 0 0.25rem rgba(25, 56, 184, 0.22) !important;
 }
 .form-select option {
     background-color: #12121C;
@@ -1898,7 +1898,7 @@ document.getElementById('saveTermDatesBtn')?.addEventListener('click', function 
     var data = window.TERM_CALENDAR;
     if (!data || !data.span) return;
     var MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-    var COLORS = ['#7dd3fc','#86efac','#fcd34d','#f9a8d4','#c4b5fd','#fda4af'];
+    var COLORS = ['#7dd3fc','#86efac','#fcd34d','#f9a8d4','#c4b5fd','#93C5FD'];
     var rows = document.getElementById('eduCalRows');
     var emptyEl = document.getElementById('eduCalEmpty');
     var todayEl = document.getElementById('eduCalToday');

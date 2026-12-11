@@ -13,8 +13,8 @@ $err = trim((string)($_GET['error'] ?? ''));
 <style>
 .si-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:16px; }
 .si-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.si-card { background:rgba(14,14,22,.72); border:1px solid rgba(127,29,29,.32); border-radius:20px; color:#fff; backdrop-filter:blur(24px); }
-.si-card .card-header { background:linear-gradient(90deg,rgba(127,29,29,.55),rgba(190,18,60,.32)); border:0; border-radius:20px 20px 0 0; }
+.si-card { background:rgba(14,14,22,.72); border:1px solid rgba(25, 56, 184,.32); border-radius:20px; color:#fff; backdrop-filter:blur(24px); }
+.si-card .card-header { background:linear-gradient(90deg,rgba(25, 56, 184,.55),rgba(21, 42, 140,.32)); border:0; border-radius:20px 20px 0 0; }
 .si-table { color:#fff; margin:0; }
 .si-table thead th { white-space:nowrap; background:rgba(255,255,255,.06); }
 .si-table tbody tr:hover { background:rgba(211,47,47,.12); }

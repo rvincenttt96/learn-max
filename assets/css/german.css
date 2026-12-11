@@ -4,7 +4,7 @@
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --g-red: #e11d48;
+    --g-red: #51B5B2;
     --g-card: #ffffff;
     --g-line: rgba(60, 60, 67, 0.12);
     --g-muted: #6e6e73;
@@ -224,7 +224,7 @@
 
 .g-input:focus {
     border-color: var(--g-red);
-    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
+    box-shadow: 0 0 0 4px rgba(81, 181, 178, 0.12);
 }
 
 .g-input::placeholder {
@@ -327,8 +327,8 @@
 
 .type-level {
     background: #ffe4e6;
-    color: #be123c;
-    border: 1px solid rgba(225, 29, 72, 0.28);
+    color: #152A8C;
+    border: 1px solid rgba(81, 181, 178, 0.28);
 }
 
 .day-even {
@@ -345,8 +345,8 @@
 
 .time-badge {
     background: #fff1f2;
-    color: #be123c;
-    border: 1px solid rgba(225, 29, 72, 0.22);
+    color: #152A8C;
+    border: 1px solid rgba(81, 181, 178, 0.22);
     font-size: 0.85rem;
 }
 
@@ -514,7 +514,7 @@
 .g-status-unpaid,
 .g-status-draft {
     background: #ffe4e6;
-    color: #be123c;
+    color: #152A8C;
 }
 
 .g-receipts {
@@ -573,7 +573,7 @@
     border-radius: 20px;
     padding: 48px 24px;
     text-align: center;
-    border: 1px dashed rgba(225, 29, 72, 0.28);
+    border: 1px dashed rgba(81, 181, 178, 0.28);
     color: var(--g-muted);
     box-shadow: 0 10px 40px rgba(15, 23, 42, 0.05);
 }
@@ -893,7 +893,7 @@
     transform: translateX(-50%) translateY(8px);
     background: #1d1d1f;
     color: #fff;
-    border: 1px solid rgba(225, 29, 72, 0.35);
+    border: 1px solid rgba(81, 181, 178, 0.35);
     border-radius: 14px;
     padding: 10px 16px;
     z-index: 2200;

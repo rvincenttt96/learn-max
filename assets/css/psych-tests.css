@@ -265,7 +265,7 @@
     padding: 10px 12px;
     margin-bottom: 12px;
     background: rgba(239, 68, 68, 0.16);
-    color: #fecaca;
+    color: #BFDBFE;
 }
 
 .pt-ok {
@@ -298,7 +298,7 @@
 
 .pt-factor {
     background: rgba(14, 14, 22, 0.72);
-    border: 1px solid rgba(127, 29, 29, 0.28);
+    border: 1px solid rgba(25, 56, 184, 0.28);
     border-radius: 16px;
     padding: 14px 16px;
     margin-bottom: 10px;
@@ -330,7 +330,7 @@
     height: 100%;
     width: 0;
     border-radius: 999px;
-    background: linear-gradient(90deg, #e11d48, #c084fc);
+    background: linear-gradient(90deg, #51B5B2, #c084fc);
 }
 
 .pt-result {
@@ -363,7 +363,7 @@
 }
 
 .bg-psych {
-    background: linear-gradient(160deg, rgba(91, 33, 182, 0.55), rgba(127, 29, 29, 0.35));
+    background: linear-gradient(160deg, rgba(91, 33, 182, 0.55), rgba(25, 56, 184, 0.35));
 }
 
 .student-main-content .bg-psych .card-icon {

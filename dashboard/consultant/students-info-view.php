@@ -183,7 +183,7 @@ $psych_rows = psych_tests_for_student($pdo, (int)$student['id']);
                 <button class="download-btn" type="button" onclick="downloadReport()">Save as Image</button>
                 <div class="report-canvas" id="export-target">
                     <div class="rc-header">
-                        <h1>GHAZAL ACADEMY</h1>
+                        <h1>LEARN MAX</h1>
                         <p>Term Performance Report</p>
                     </div>
                     <div class="rc-student-info">

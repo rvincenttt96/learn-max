@@ -54,6 +54,10 @@ if (!isset($title) || $title === '') {
     $title = 'پنل آموزشی';
 }
 $lg_nav_aliases = [
+    'assignment-file.php' => 'assignments.php',
+    'ajax_qc_save.php' => 'qc.php',
+    'ajax_sms_center.php' => 'sms-center.php',
+    'ajax_interviews.php' => 'my-interviews.php',
     'session-plan-details.php' => 'session-plan.php',
     'term-plan-details.php' => 'term-plan.php',
     'term-plan-import.php' => 'term-plan.php',
@@ -85,7 +89,7 @@ $teachers_info_active = in_array($current_page, [
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="/assets/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link href="/assets/css/dashboard-style.css?v=<?= time() ?>" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lg25" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-edu1" rel="stylesheet">
     <link href="/assets/css/supervisor/supervisor-landscape.css?v=s3" rel="stylesheet">
     <?php if (!empty($wall) && !empty($wall['css'])): ?>
     <link href="<?= htmlspecialchars($wall['css']) ?>" rel="stylesheet">
@@ -173,21 +177,29 @@ $teachers_info_active = in_array($current_page, [
         z-index: 1000;
     }
     .btn-menu {
-        background: rgba(255,255,255,0.2);
-        border: none;
+        background: rgba(25, 56, 184, 0.55);
+        border: 1px solid rgba(81, 181, 178, 0.45);
         width: 40px;
         height: 40px;
-        border-radius: 8px;
+        border-radius: 12px;
         color: white;
         font-size: 1.2rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        user-select: none;
+        transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .btn-menu:hover {
-        background: rgba(255,255,255,0.3);
-        transform: scale(1.05);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-menu:hover {
+            background: rgba(25, 56, 184, 0.78);
+        }
+    }
+    .btn-menu:active,
+    .btn-menu.is-pressed {
+        transform: scale(0.97);
     }
     .navbar-brand {
         margin: 0 auto;
@@ -209,19 +221,25 @@ $teachers_info_active = in_array($current_page, [
     /* ============= منوی موبایل overlay ============= */
     .mobile-sidebar {
         position: fixed;
-        top: 0;
-        right: -280px;
+        top: var(--mobile-nav-h, 64px);
+        right: 0;
         left: auto;
-        width: 280px;
-        height: 100vh;
-        transform: none;
-        transition: right 0.3s ease;
-        z-index: 1040;
+        bottom: 0;
+        width: min(280px, 86vw);
+        height: calc(100dvh - var(--mobile-nav-h, 64px));
+        max-height: calc(100dvh - var(--mobile-nav-h, 64px));
+        transform: translate3d(105%, 0, 0);
+        transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+        z-index: 1100;
         overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        visibility: hidden;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
     }
     .mobile-sidebar.show {
-        right: 0;
-        transform: none;
+        transform: translate3d(0, 0, 0);
+        visibility: visible;
     }
     .mobile-sidebar .sidebar-header {
         padding: 20px 16px;
@@ -239,7 +257,7 @@ $teachers_info_active = in_array($current_page, [
         width: 100%;
         height: 100%;
         background: rgba(0,0,0,0.5);
-        z-index: 1000;
+        z-index: 1090;
         display: none;
     }
     .sidebar-backdrop.show {
@@ -319,7 +337,7 @@ $teachers_info_active = in_array($current_page, [
         <div class="container-fluid">
             <div class="d-flex justify-content-between align-items-center w-100">
                 <div class="col">            
-                   <button class="btn btn-menu" id="mobileMenuToggle">
+                   <button type="button" class="btn btn-menu" id="mobileMenuToggle" aria-label="منو" aria-controls="mobileSidebar" aria-expanded="false">
                     ☰
                 </button>
                 </div>
@@ -362,6 +380,9 @@ $teachers_info_active = in_array($current_page, [
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zm80 256a48 48 0 1 1 0 96 48 48 0 1 1 0-96zm80 40c0-13.3 10.7-24 24-24l192 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-192 0c-13.3 0-24-10.7-24-24zm0-128c0-13.3 10.7-24 24-24l192 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-192 0c-13.3 0-24-10.7-24-24zM144 144a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></svg>
                     </span> EAS
                 </a>
+                <a href="my-interviews.php" class="nav-item <?= $current_page == 'my-interviews.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">🎙️</span> My Interviews
+                </a>
                 <a href="classes.php" class="nav-item <?= $current_page == 'classes.php' ? 'active' : '' ?>">
                     <span class="nav-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path opacity=".4" fill="currentColor" d="M32 96l0 320c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-320c0-17.7-14.3-32-32-32L64 64C46.3 64 32 78.3 32 96zm120 64a24 24 0 1 1 -48 0 24 24 0 1 1 48 0zm0 96a24 24 0 1 1 -48 0 24 24 0 1 1 48 0zm0 96a24 24 0 1 1 -48 0 24 24 0 1 1 48 0zm40-192c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16z"/><path fill="currentColor" d="M64 64C46.3 64 32 78.3 32 96l0 320c0 17.7 14.3 32 32 32l320 0c17.7 0 32-14.3 32-32l0-320c0-17.7-14.3-32-32-32L64 64zM0 96C0 60.7 28.7 32 64 32l320 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zm104 64a24 24 0 1 1 48 0 24 24 0 1 1 -48 0zm88 0c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16zm-64-72a24 24 0 1 1 0-48 24 24 0 1 1 0 48zm-24 72a24 24 0 1 1 48 0 24 24 0 1 1 -48 0z"/></svg>
@@ -381,6 +402,9 @@ $teachers_info_active = in_array($current_page, [
                     <span class="nav-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path opacity=".4" fill="currentColor" d="M32 80l0 352c0 8.8 7.2 16 16 16l35.2 0c53.8 0 107 10.4 156.8 30.7l0-378.7-21.4-8.9C175.7 73.2 129.7 64 83.2 64L48 64c-8.8 0-16 7.2-16 16zm48 64c0-8.8 7.2-16 16-16l12.2 0c26 0 51.7 6.1 74.9 17.7 7.9 4 11.1 13.6 7.2 21.5s-13.6 11.1-21.5 7.2C150 164.9 129.3 160 108.2 160L96 160c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l12.2 0c26 0 51.7 6.1 74.9 17.7 7.9 4 11.1 13.6 7.2 21.5s-13.6 11.1-21.5 7.2C150 260.9 129.3 256 108.2 256L96 256c-8.8 0-16-7.2-16-16zm0 96c0-8.8 7.2-16 16-16l12.2 0c26 0 51.7 6.1 74.9 17.7 7.9 4 11.1 13.6 7.2 21.5s-13.6 11.1-21.5 7.2C150 356.9 129.3 352 108.2 352L96 352c-8.8 0-16-7.2-16-16zM272 100l0 378.7C321.8 458.4 375 448 428.8 448l35.2 0c8.8 0 16-7.2 16-16l0-352c0-8.8-7.2-16-16-16l-35.2 0c-46.5 0-92.5 9.2-135.4 27.1L272 100zm49.7 67.2c-4-7.9-.7-17.5 7.2-21.5 23.3-11.6 48.9-17.7 74.9-17.7l12.2 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-12.2 0c-21 0-41.8 4.9-60.6 14.3-7.9 4-17.5 .7-21.5-7.2zm0 96c-4-7.9-.7-17.5 7.2-21.5 23.3-11.6 48.9-17.7 74.9-17.7l12.2 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-12.2 0c-21 0-41.8 4.9-60.6 14.3-7.9 4-17.5 .7-21.5-7.2zm0 96c-4-7.9-.7-17.5 7.2-21.5 23.3-11.6 48.9-17.7 74.9-17.7l12.2 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-12.2 0c-21 0-41.8 4.9-60.6 14.3-7.9 4-17.5 .7-21.5-7.2z"/><path fill="currentColor" d="M218.6 91.1l21.4 8.9 0 378.7C190.2 458.4 137 448 83.2 448L48 448c-8.8 0-16-7.2-16-16L32 80c0-8.8 7.2-16 16-16l35.2 0c46.5 0 92.5 9.2 135.4 27.1zM428.8 448c-53.8 0-107 10.4-156.8 30.7l0-378.7 21.4-8.9C336.3 73.2 382.3 64 428.8 64L464 64c8.8 0 16 7.2 16 16l0 352c0 8.8-7.2 16-16 16l-35.2 0zM256 72L230.9 61.5C184.1 42 133.9 32 83.2 32L48 32C21.5 32 0 53.5 0 80L0 432c0 26.5 21.5 48 48 48l35.2 0c50.7 0 100.9 10 147.7 29.5l12.8 5.3c7.9 3.3 16.7 3.3 24.6 0l12.8-5.3c46.8-19.5 97-29.5 147.7-29.5l35.2 0c26.5 0 48-21.5 48-48l0-352c0-26.5-21.5-48-48-48l-35.2 0c-50.7 0-100.9 10-147.7 29.5L256 72zM96 128c-8.8 0-16 7.2-16 16s7.2 16 16 16l12.2 0c21 0 41.8 4.9 60.6 14.3 7.9 4 17.5 .7 21.5-7.2s.7-17.5-7.2-21.5c-23.3-11.6-48.9-17.7-74.9-17.7L96 128zm307.8 0c-26 0-51.7 6.1-74.9 17.7-7.9 4-11.1 13.6-7.2 21.5s13.6 11.1 21.5 7.2c18.8-9.4 39.6-14.3 60.6-14.3l12.2 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-12.2 0zM96 224c-8.8 0-16 7.2-16 16s7.2 16 16 16l12.2 0c21 0 41.8 4.9 60.6 14.3 7.9 4 17.5 .7 21.5-7.2s.7-17.5-7.2-21.5c-23.3-11.6-48.9-17.7-74.9-17.7L96 224zm307.8 0c-26 0-51.7 6.1-74.9 17.7-7.9 4-11.1 13.6-7.2 21.5s13.6 11.1 21.5 7.2c18.8-9.4 39.6-14.3 60.6-14.3l12.2 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-12.2 0zM96 320c-8.8 0-16 7.2-16 16s7.2 16 16 16l12.2 0c21 0 41.8 4.9 60.6 14.3 7.9 4 17.5 .7 21.5-7.2s.7-17.5-7.2-21.5c-23.3-11.6-48.9-17.7-74.9-17.7L96 320zm307.8 0c-26 0-51.7 6.1-74.9 17.7-7.9 4-11.1 13.6-7.2 21.5s13.6 11.1 21.5 7.2c18.8-9.4 39.6-14.3 60.6-14.3l12.2 0c8.8 0 16-7.2 16-16s-7.2-16-16-16l-12.2 0z"/></svg>
                     </span> Assignment status
+                </a>
+                <a href="assignments.php" class="nav-item <?= $current_page == 'assignments.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">📎</span> Assignments
                 </a>
                 <a href="session-plan.php" class="nav-item <?= $current_page == 'session-plan.php' ? 'active' : '' ?>">
                     <span class="nav-icon">
@@ -439,6 +463,12 @@ $teachers_info_active = in_array($current_page, [
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path opacity=".4" fill="currentColor" d="M32 80l0 96c0 8.8 7.2 16 16 16l96 0c8.8 0 16-7.2 16-16l0-96c0-8.8-7.2-16-16-16L48 64c-8.8 0-16 7.2-16 16zm0 256l0 96c0 8.8 7.2 16 16 16l96 0c8.8 0 16-7.2 16-16l0-96c0-8.8-7.2-16-16-16l-96 0c-8.8 0-16 7.2-16 16zM288 80l0 96c0 8.8 7.2 16 16 16l96 0c8.8 0 16-7.2 16-16l0-96c0-8.8-7.2-16-16-16l-96 0c-8.8 0-16 7.2-16 16z"/><path fill="currentColor" d="M48 64c-8.8 0-16 7.2-16 16l0 96c0 8.8 7.2 16 16 16l96 0c8.8 0 16-7.2 16-16l0-96c0-8.8-7.2-16-16-16L48 64zM0 80C0 53.5 21.5 32 48 32l96 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-96 0c-26.5 0-48-21.5-48-48L0 80zM48 320c-8.8 0-16 7.2-16 16l0 96c0 8.8 7.2 16 16 16l96 0c8.8 0 16-7.2 16-16l0-96c0-8.8-7.2-16-16-16l-96 0zM0 336c0-26.5 21.5-48 48-48l96 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-96 0c-26.5 0-48-21.5-48-48l0-96zM400 64l-96 0c-8.8 0-16 7.2-16 16l0 96c0 8.8 7.2 16 16 16l96 0c8.8 0 16-7.2 16-16l0-96c0-8.8-7.2-16-16-16zM304 32l96 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-96 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm64 272l0 64 64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-64 0 0 64c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64-64 0c-8.8 0-16-7.2-16-16s7.2-16 16-16l64 0 0-64c0-8.8 7.2-16 16-16s16 7.2 16 16z"/></svg>
                     </span> Terms & Classes
                 </a>
+                <a href="qc.php" class="nav-item <?= $current_page == 'qc.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">⭐</span> Teacher QC
+                </a>
+                <a href="sms-center.php" class="nav-item <?= $current_page == 'sms-center.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">💬</span> SMS Center
+                </a>
                 <hr class="my-2 mx-3">
                 <a href="../../logout.php" class="nav-item">
                     <span class="nav-icon">
@@ -473,6 +503,9 @@ $teachers_info_active = in_array($current_page, [
                 <a href="eas.php" class="nav-item <?= $current_page == 'eas.php' ? 'active' : '' ?>">
                     <span class="nav-icon">📋</span> EAS
                 </a>
+                <a href="my-interviews.php" class="nav-item <?= $current_page == 'my-interviews.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">🎙️</span> My Interviews
+                </a>
                 <a href="classes.php" class="nav-item <?= $current_page == 'classes.php' ? 'active' : '' ?>">
                     <span class="nav-icon">📚</span> Class Portfolio 
                 </a>
@@ -484,6 +517,9 @@ $teachers_info_active = in_array($current_page, [
                 </a>
                 <a href="homework.php" class="nav-item <?= $current_page == 'homework.php' ? 'active' : '' ?>">
                     <span class="nav-icon">📝</span> Assignment status
+                </a>
+                <a href="assignments.php" class="nav-item <?= $current_page == 'assignments.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">📎</span> Assignments
                 </a>
                 <a href="session-plan.php" class="nav-item <?= $current_page == 'session-plan.php' ? 'active' : '' ?>">
                     <span class="nav-icon">📋</span> Session plan
@@ -519,6 +555,12 @@ $teachers_info_active = in_array($current_page, [
                 </a>
                 <a href="terms.php" class="nav-item <?= $current_page == 'terms.php' ? 'active' : '' ?>">
                     <span class="nav-icon">🗓️</span> Terms & Class
+                </a>
+                <a href="qc.php" class="nav-item <?= $current_page == 'qc.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">⭐</span> Teacher QC
+                </a>
+                <a href="sms-center.php" class="nav-item <?= $current_page == 'sms-center.php' ? 'active' : '' ?>">
+                    <span class="nav-icon">💬</span> SMS Center
                 </a>
                 <hr class="my-2 mx-3">
                 <a href="../../logout.php" class="nav-item">
