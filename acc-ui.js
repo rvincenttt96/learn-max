@@ -786,17 +786,56 @@
   function markSearchOpen() {
     var header = document.querySelector('#root header');
     var open = false;
+    var searchBox = null;
     if (header) {
       var nodes = header.querySelectorAll('div');
       for (var i = 0; i < nodes.length; i++) {
         var cls = nodes[i].className || '';
         if (cls.indexOf('inset-x-4') !== -1 && cls.indexOf('absolute') !== -1) {
           open = true;
+          searchBox = nodes[i];
           break;
         }
       }
     }
     document.documentElement.classList.toggle('gz-acc-search-open', open);
+
+    if (open && searchBox && !searchBox.querySelector('.gz-search-close-btn')) {
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'gz-search-close-btn';
+      closeBtn.setAttribute('aria-label', 'بستن جستجو');
+      closeBtn.innerHTML = '&#x2715;';
+      closeBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var inp = searchBox.querySelector('input');
+        if (inp && inp.value) {
+          inp.value = '';
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        var toggleBtn = header.querySelector('button.sm\\:hidden, button[class*="sm:hidden"]');
+        if (toggleBtn) {
+          toggleBtn.click();
+        } else {
+          document.documentElement.classList.remove('gz-acc-search-open');
+          searchBox.style.display = 'none';
+        }
+      });
+      searchBox.appendChild(closeBtn);
+
+      if (!searchBox.dataset.gzOutsideBound) {
+        searchBox.dataset.gzOutsideBound = '1';
+        document.addEventListener('pointerdown', function onDocPointer(e) {
+          if (!document.documentElement.classList.contains('gz-acc-search-open')) return;
+          if (searchBox && searchBox.contains(e.target)) return;
+          var toggleBtn = header && header.querySelector('button.sm\\:hidden, button[class*="sm:hidden"]');
+          if (toggleBtn && toggleBtn.contains(e.target)) return;
+          closeBtn.click();
+        });
+      }
+    }
   }
 
   function tuneSearchInputs() {
@@ -808,6 +847,16 @@
       el.setAttribute('autocapitalize', 'off');
       el.setAttribute('autocorrect', 'off');
       el.setAttribute('spellcheck', 'false');
+      if (!el.dataset.gzEscBound) {
+        el.dataset.gzEscBound = '1';
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            var header = document.querySelector('#root header');
+            var toggleBtn = header && header.querySelector('button.sm\\:hidden, button[class*="sm:hidden"]');
+            if (toggleBtn) toggleBtn.click();
+          }
+        });
+      }
     }
   }
 
@@ -845,11 +894,25 @@
     var el = e.target;
     if (!el || !el.tagName) return;
     if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+    if (el.closest && el.closest('#root header')) return;
     window.setTimeout(function () {
       try {
         el.scrollIntoView({ block: 'center', inline: 'nearest' });
       } catch (err) {}
     }, 280);
+  }
+
+  function bindVisualViewport() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    function syncKbOffset() {
+      var diff = Math.max(0, Math.round((window.innerHeight || 0) - vv.height - vv.offsetTop));
+      var kb = diff > 90 ? diff : 0;
+      document.documentElement.style.setProperty('--gz-kb-offset', kb + 'px');
+    }
+    vv.addEventListener('resize', syncKbOffset);
+    vv.addEventListener('scroll', syncKbOffset);
+    syncKbOffset();
   }
 
   function ensureRegFx() {
@@ -950,6 +1013,24 @@
         markRegChrome();
       }, 180);
     }).observe(root, { childList: true, subtree: true });
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#root header')) {
+        window.requestAnimationFrame(function () {
+          markSearchOpen();
+          tuneSearchInputs();
+        });
+        window.setTimeout(function () {
+          markSearchOpen();
+          tuneSearchInputs();
+        }, 50);
+      }
+    }, true);
+    bindVisualViewport();
     document.addEventListener('focusin', keepFocusedInView, true);
+    document.addEventListener('focusout', function () {
+      window.setTimeout(function () {
+        document.documentElement.style.setProperty('--gz-kb-offset', '0px');
+      }, 150);
+    }, true);
   });
 })();

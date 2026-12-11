@@ -11,9 +11,10 @@
   var handoffPoll = 0;
   var handoffBound = false;
   var authSettled = false;
-  var APP_CSS = '/assets/index-BzoE7TQo.css?v=acc-yekan2';
+  var APP_CSS = '/assets/index-BzoE7TQo.css?v=lm-theme1';
+  var APP_THEME = '/assets/lm-theme.css?v=lm-theme2';
   var APP_JS = '/assets/index-DMmAISFC.js?v=clock-fix1';
-  var APP_EXTRAS = ['/term-menu.js?v=term-tags-9', '/payroll.js?v=pay-boot4', '/acc-ui.js?v=mobi2', '/bookstore.js?v=books3'];
+  var APP_EXTRAS = ['/term-menu.js?v=term-tags-9', '/payroll.js?v=pay-boot4', '/acc-ui.js?v=mobi6', '/bookstore.js?v=books3'];
 
   function rtlTabTitle() {
     var el = document.querySelector("title");
@@ -123,6 +124,13 @@
       css.href = APP_CSS;
       document.head.appendChild(css);
     }
+    // Theme must load after the bundled app CSS so Learn Max tokens win.
+    if (!hasAsset('link[rel="stylesheet"]', APP_THEME)) {
+      var theme = document.createElement('link');
+      theme.rel = 'stylesheet';
+      theme.href = APP_THEME;
+      document.head.appendChild(theme);
+    }
 
     APP_EXTRAS.forEach(function (src) {
       if (hasAsset('script', src)) return;
@@ -149,7 +157,12 @@
     mod.crossOrigin = 'anonymous';
     mod.src = APP_JS;
     mod.addEventListener('load', finish);
-    mod.addEventListener('error', finish);
+    mod.addEventListener('error', function () {
+      var boot = bootEl();
+      var span = boot && boot.querySelector('span');
+      if (span) span.textContent = 'خطا در بارگذاری برنامه. صفحه را تازه کنید.';
+      finish();
+    });
     document.body.appendChild(mod);
     window.setTimeout(finish, 1600);
   }
@@ -257,7 +270,7 @@
     var section = intendedSection();
     var root = document.getElementById('root');
     var text = (root && root.textContent) || '';
-    if (/ورود به پنل غزال|ورود به حسابداری/.test(text) && !/دسترسی:|Sign out/.test(text)) return false;
+    if (/ورود به پنل غزال|ورود به پنل لرن‌مکس|ورود به حسابداری/.test(text) && !/دسترسی:|Sign out|در حال بارگذاری/.test(text)) return false;
 
     if (section === 'payroll') {
       var pay = document.getElementById('gz-pay');

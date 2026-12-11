@@ -18,6 +18,26 @@
   --lm-bg: #05070C;
   --lm-panel: #0B1220;
   --lm-ink: #E8FBFA;
+
+  /* Fallback remap if bundled CSS loads without lm-theme.css */
+  --color-red-200: #d5f5f3;
+  --color-red-300: #b8edec;
+  --color-red-400: #5bc4c1;
+  --color-red-500: #2563eb;
+  --color-red-600: #1938b8;
+  --color-red-700: #152a8c;
+  --color-red-900: #152a5c;
+  --color-red-950: #0a1228;
+  --color-rose-50: #f0fffe;
+  --color-rose-100: #e8fbfa;
+  --color-rose-200: #d5f5f3;
+  --color-rose-300: #b8edec;
+  --color-rose-400: #51b5b2;
+  --color-rose-500: #51b5b2;
+  --color-rose-600: #2a9a97;
+  --color-rose-700: #1e3a8a;
+  --color-rose-800: #163070;
+  --color-rose-950: #0a1438;
 }
 
 html,
@@ -195,7 +215,7 @@ html.gz-app-ready #root main {
     height: auto;
   }
 
-  #root header button {
+  #root header button:not(.gz-term-btn):not(.gz-search-close-btn) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2350,29 +2370,27 @@ html.gz-app-ready #root main {
     background: #0a0a0e !important;
   }
 
-  html.gz-app-ready.gz-acc-search-open #root header,
-  html.gz-app-ready #root header:has([class*="inset-x-4"][class*="absolute"]) {
-    padding-bottom: 58px !important;
-  }
-
   html.gz-app-ready #root header [class*="inset-x-4"][class*="absolute"] {
-    position: absolute !important;
+    position: static !important;
     top: auto !important;
-    bottom: 8px !important;
-    left: 8px !important;
-    right: 8px !important;
-    inset-inline: 8px !important;
-    width: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    inset: auto !important;
+    width: 100% !important;
     transform: none !important;
     z-index: 72 !important;
     min-height: 44px;
     display: flex !important;
     align-items: center;
     gap: 8px;
+    order: 5;
+    flex: 1 0 100%;
+    margin-top: 4px;
     padding: 4px 12px !important;
     background: #12121c !important;
     border: 1px solid rgba(43, 79, 212, 0.45) !important;
-    border-radius: 999px !important;
+    border-radius: 12px !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 
@@ -2387,13 +2405,13 @@ html.gz-app-ready #root main {
     outline: none;
   }
 
-  html.gz-app-ready #root header button {
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    min-height: 44px !important;
-    max-width: 44px !important;
-    max-height: 44px !important;
+  html.gz-app-ready #root header > div > button,
+  html.gz-app-ready #root header > button {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 12px !important;
   }
 
   html.gz-app-ready #root aside {
@@ -2868,4 +2886,51 @@ html, body, #root {
   border-color: rgba(81, 181, 178, 0.42) !important;
   background: rgba(25, 56, 184, 0.22) !important;
   color: #51B5B2 !important;
+}
+
+
+/* Learn Max port: mobile search close + keyboard offset (from Ghazal acc-ui) */
+:root { --gz-kb-offset: 0px; }
+
+html.gz-app-ready #root header button.gz-search-close-btn,
+.gz-search-close-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  background: rgba(25, 56, 184, 0.22) !important;
+  border: 1px solid rgba(81, 181, 178, 0.45) !important;
+  color: #7DD3D1 !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+html.gz-app-ready #root header button.gz-search-close-btn:active,
+.gz-search-close-btn:active {
+  transform: scale(0.92) !important;
+  background: rgba(25, 56, 184, 0.4) !important;
+}
+
+@media (max-width: 768px) {
+  html.gz-app-ready #root main,
+  html.gz-app-ready #gz-pay,
+  html.gz-app-ready #gz-books {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 16px) + var(--gz-kb-offset, 0px)) !important;
+  }
 }
