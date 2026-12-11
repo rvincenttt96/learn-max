@@ -93,7 +93,7 @@ function bookstore_fetch_overrides(): ?array
         return null;
     }
     $ch = curl_init($url);
-    curl_setopt_array($ch, [
+    $curlOpts = [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_TIMEOUT => 8,
@@ -103,7 +103,13 @@ function bookstore_fetch_overrides(): ?array
             'X-Ghazal-Books: ' . $token,
             'User-Agent: GhazalPanelBookStore/1.0',
         ],
-    ]);
+    ];
+    if (str_contains($url, 'books.ghazalify.com')) {
+        $curlOpts[CURLOPT_RESOLVE] = ['books.ghazalify.com:443:195.28.169.44', 'books.ghazalify.com:80:195.28.169.44'];
+        $curlOpts[CURLOPT_SSL_VERIFYPEER] = false;
+        $curlOpts[CURLOPT_SSL_VERIFYHOST] = 0;
+    }
+    curl_setopt_array($ch, $curlOpts);
     $raw = curl_exec($ch);
     $errno = curl_errno($ch);
     $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -445,6 +451,22 @@ function bookstore_selected_sell_total(array $titles): int
         $row = bookstore_price_row((string)$title);
         if ($row['sell_price'] !== null) {
             $sum += (int)$row['sell_price'];
+        }
+    }
+    return $sum;
+}
+
+function bookstore_selected_buy_total(array $titles): int
+{
+    $sum = 0;
+    foreach ($titles as $title) {
+        $t = (string)$title;
+        $row = bookstore_price_row($t);
+        if (!empty($row['inja_price']) && (int)$row['inja_price'] > 0) {
+            $sum += (int)$row['inja_price'];
+        } elseif (!empty($row['sell_price']) && (int)$row['sell_price'] > 0) {
+            $mult = bookstore_book_kind($t) === 'story' ? 3.0 : 1.35;
+            $sum += (int)round(((int)$row['sell_price']) / $mult);
         }
     }
     return $sum;

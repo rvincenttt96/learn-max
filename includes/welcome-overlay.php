@@ -21,9 +21,9 @@ if ($wb_first !== '' && !$wb_is_rtl) {
 <style>
 .wb-overlay {
     --wb-bg: #08080C;
-    --wb-red: #dc2626;
-    --wb-rose: #e11d48;
-    --wb-pink: #fb7185;
+    --wb-red: #1938B8;
+    --wb-rose: #51B5B2;
+    --wb-pink: #5EEAD4;
     --wb-cyan: #38bdf8;
     --wb-violet: #a78bfa;
     --wb-text: #e2e8f0;
@@ -39,7 +39,7 @@ if ($wb_first !== '' && !$wb_is_rtl) {
     color: var(--wb-text);
     cursor: pointer;
     background:
-        radial-gradient(ellipse 70% 55% at 50% 38%, rgba(225, 29, 72, 0.22), transparent 58%),
+        radial-gradient(ellipse 70% 55% at 50% 38%, rgba(81, 181, 178, 0.22), transparent 58%),
         radial-gradient(ellipse 50% 40% at 88% 8%, rgba(167, 139, 250, 0.18), transparent 54%),
         radial-gradient(ellipse 46% 36% at 8% 92%, rgba(56, 189, 248, 0.14), transparent 52%),
         #08080C;
@@ -81,7 +81,7 @@ html.wb-lock body {
     right: -8%;
     width: min(52vw, 520px);
     height: min(52vw, 520px);
-    background: rgba(225, 29, 72, 0.38);
+    background: rgba(81, 181, 178, 0.38);
     animation: wbDrift 16s ease-in-out infinite;
 }
 .wb-orb-b {
@@ -173,7 +173,7 @@ html.wb-lock body {
     width: min(78vw, 540px);
     height: min(78vw, 540px);
     border: 1px solid rgba(244, 63, 94, 0.28);
-    box-shadow: 0 0 48px rgba(225, 29, 72, 0.18), inset 0 0 48px rgba(56, 189, 248, 0.06);
+    box-shadow: 0 0 48px rgba(81, 181, 178, 0.18), inset 0 0 48px rgba(56, 189, 248, 0.06);
     animation: wbSpin 22s linear infinite;
 }
 .wb-ring-a::before,
@@ -194,7 +194,7 @@ html.wb-lock body {
     height: min(56vw, 380px);
     border: 1px solid transparent;
     background:
-        conic-gradient(from 0deg, transparent 0 58%, #fb7185, #e11d48, #38bdf8, transparent 78%) border-box;
+        conic-gradient(from 0deg, transparent 0 58%, #5EEAD4, #51B5B2, #38bdf8, transparent 78%) border-box;
     -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
@@ -214,7 +214,7 @@ html.wb-lock body {
     width: min(22vw, 150px);
     height: min(22vw, 150px);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(251, 113, 133, 0.35), rgba(220, 38, 38, 0.08) 48%, transparent 70%);
+    background: radial-gradient(circle, rgba(251, 113, 133, 0.35), rgba(25, 56, 184, 0.08) 48%, transparent 70%);
     filter: blur(8px);
     animation: wbPulse 2.6s ease-in-out infinite;
 }
@@ -230,7 +230,7 @@ html.wb-lock body {
     background:
         radial-gradient(circle at 32% 28%, rgba(251, 113, 133, 0.38), transparent 46%),
         radial-gradient(circle at 70% 62%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 48% 50%, rgba(190, 18, 60, 0.22), transparent 58%);
+        radial-gradient(circle at 48% 50%, rgba(21, 42, 140, 0.22), transparent 58%);
     filter: blur(18px);
     border-radius: 42% 58% 40% 60% / 45% 42% 58% 55%;
     animation: wbBlob 9s ease-in-out infinite;
@@ -252,7 +252,7 @@ html.wb-lock body {
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
         0 0 0 1px rgba(239, 68, 68, 0.22),
-        0 0 48px rgba(220, 38, 38, 0.22),
+        0 0 48px rgba(25, 56, 184, 0.22),
         0 28px 80px rgba(0, 0, 0, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 0.16);
     overflow: hidden;
@@ -300,7 +300,7 @@ html.wb-lock body {
     margin: 0;
     color: #fff;
     -webkit-text-fill-color: #fff;
-    text-shadow: 0 0 22px rgba(244, 63, 94, 0.55), 0 0 48px rgba(225, 29, 72, 0.28);
+    text-shadow: 0 0 22px rgba(244, 63, 94, 0.55), 0 0 48px rgba(81, 181, 178, 0.28);
     opacity: 0;
     transform: translateY(22px) scale(0.96);
     animation: wbLetter 0.8s cubic-bezier(.19, 1, .22, 1) 0.12s forwards;
@@ -322,7 +322,7 @@ html.wb-lock body {
     flex: 0 0 8px;
     border-radius: 1px;
     transform: rotate(45deg) scale(0);
-    background: linear-gradient(135deg, #fb7185, #e11d48);
+    background: linear-gradient(135deg, #5EEAD4, #51B5B2);
     box-shadow: 0 0 14px rgba(244, 63, 94, 0.7);
     opacity: 0;
     animation: wbOrn 0.7s cubic-bezier(.22, 1, .36, 1) 0.95s forwards;
@@ -336,9 +336,9 @@ html.wb-lock body {
     line-height: 1.3;
     max-width: 100%;
     overflow-wrap: anywhere;
-    color: #fecdd3;
-    -webkit-text-fill-color: #fecdd3;
-    background: linear-gradient(90deg, #e11d48, #fecdd3 28%, #fff 50%, #fb7185 78%, #be123c);
+    color: #BFDBFE;
+    -webkit-text-fill-color: #BFDBFE;
+    background: linear-gradient(90deg, #51B5B2, #BFDBFE 28%, #fff 50%, #5EEAD4 78%, #152A8C);
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -352,15 +352,15 @@ html.wb-lock body {
     text-transform: uppercase;
     font-weight: 700;
     background: none;
-    color: #fecdd3;
-    -webkit-text-fill-color: #fecdd3;
+    color: #BFDBFE;
+    -webkit-text-fill-color: #BFDBFE;
     animation: wbNameIn 0.9s cubic-bezier(.19, 1, .22, 1) 0.95s forwards;
 }
 .wb-firstname.is-latin span {
     display: inline-block;
     opacity: 0;
-    color: #fecdd3;
-    -webkit-text-fill-color: #fecdd3;
+    color: #BFDBFE;
+    -webkit-text-fill-color: #BFDBFE;
     transform: translateY(16px);
     animation: wbLetter 0.55s cubic-bezier(.19, 1, .22, 1) forwards;
 }
@@ -382,7 +382,7 @@ html.wb-lock body {
     font-size: clamp(1.35rem, 4.6vw, 2.05rem);
     font-weight: 700;
     letter-spacing: 0.08em;
-    background: linear-gradient(90deg, #9f1239, #fda4af 22%, #fff 50%, #fb7185 78%, #e11d48);
+    background: linear-gradient(90deg, #152A8C, #93C5FD 22%, #fff 50%, #5EEAD4 78%, #51B5B2);
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -403,7 +403,7 @@ html.wb-lock body {
     height: 2px;
     margin: 18px auto 0;
     border-radius: 99px;
-    background: linear-gradient(90deg, transparent, #38bdf8, #fb7185, #e11d48, transparent);
+    background: linear-gradient(90deg, transparent, #38bdf8, #5EEAD4, #51B5B2, transparent);
     box-shadow: 0 0 12px rgba(244, 63, 94, 0.55);
     transform: scaleX(0);
     animation: wbMark 0.8s cubic-bezier(.22, 1, .36, 1) 2.15s forwards;

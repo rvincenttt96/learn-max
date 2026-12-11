@@ -13,22 +13,22 @@
     --lg-glass: rgba(14, 14, 22, 0.72);
     --lg-glass-strong: rgba(15, 15, 24, 0.94);
     --lg-input: #12121C;
-    --lg-border: rgba(127, 29, 29, 0.32);
+    --lg-border: rgba(25, 56, 184, 0.32);
     --lg-border-hot: rgba(239, 68, 68, 0.38);
     --lg-text: #e2e8f0;
     --lg-muted: #94a3b8;
-    --lg-red: #dc2626;
-    --lg-rose: #be123c;
-    --lg-glow: 0 0 22px rgba(220, 38, 38, 0.35);
+    --lg-blue: #1938B8;
+    --lg-teal: #152A8C;
+    --lg-glow: 0 0 22px rgba(25, 56, 184, 0.35);
     --lg-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
     --dark-bg: #08080C;
     --darker-bg: #08080C;
     --card-bg: rgba(14, 14, 22, 0.72);
-    --card-border: rgba(127, 29, 29, 0.32);
+    --card-border: rgba(25, 56, 184, 0.32);
     --text: #e2e8f0;
-    --text-light: #fca5a5;
-    --primary: #dc2626;
-    --primary-light: #f87171;
+    --text-light: #7DD3D1;
+    --primary: #1938B8;
+    --primary-light: #5B8DEF;
 }
 
 html {
@@ -73,7 +73,7 @@ body.lg-app {
     right: -6%;
     width: 560px;
     height: 560px;
-    background: rgba(220, 38, 38, 0.12);
+    background: rgba(25, 56, 184, 0.12);
     animation: lg-float-slow 18s ease-in-out infinite;
 }
 .lg-orb-b {
@@ -81,7 +81,7 @@ body.lg-app {
     left: -8%;
     width: 560px;
     height: 560px;
-    background: rgba(190, 18, 60, 0.12);
+    background: rgba(21, 42, 140, 0.12);
     animation: lg-float-slow 22s ease-in-out infinite reverse;
 }
 .lg-orb-c {
@@ -138,26 +138,26 @@ body.lg-app {
 .sidebar-header,
 .mobile-sidebar .sidebar-header {
     background: transparent !important;
-    border-bottom: 1px solid rgba(127, 29, 29, 0.2) !important;
+    border-bottom: 1px solid rgba(25, 56, 184, 0.2) !important;
     padding: 22px 16px !important;
 }
 
 .sidebar-header img,
 .mobile-sidebar .sidebar-header img {
     border: 2px solid rgba(248, 113, 113, 0.45);
-    box-shadow: 0 0 18px rgba(220, 38, 38, 0.4);
+    box-shadow: 0 0 18px rgba(25, 56, 184, 0.4);
     animation: lg-avatar-glow 3.4s ease-in-out infinite;
 }
 
 .sidebar-header small,
 .mobile-sidebar .sidebar-header small {
-    color: #fda4af !important;
+    color: #93C5FD !important;
     letter-spacing: 0.04em;
     font-weight: 600;
 }
 
 .sidebar-nav::-webkit-scrollbar-thumb {
-    background: rgba(220, 38, 38, 0.45) !important;
+    background: rgba(25, 56, 184, 0.45) !important;
 }
 
 .sidebar-nav .nav-item,
@@ -193,7 +193,7 @@ body.lg-app {
 .sidebar-nav .nav-item:hover,
 .mobile-sidebar .nav-item:hover {
     color: #fff !important;
-    background: rgba(127, 29, 29, 0.28) !important;
+    background: rgba(25, 56, 184, 0.28) !important;
     border-color: rgba(248, 113, 113, 0.18) !important;
     transform: translateX(-3px);
 }
@@ -208,9 +208,9 @@ body.lg-app {
 .sidebar .nav-item.active,
 .mobile-sidebar a.nav-item.active {
     color: #fff !important;
-    background: linear-gradient(90deg, #dc2626, #be123c) !important;
+    background: linear-gradient(90deg, #1938B8, #152A8C) !important;
     border-color: rgba(248, 113, 113, 0.38) !important;
-    box-shadow: var(--lg-glow), 0 8px 22px rgba(190, 18, 60, 0.28) !important;
+    box-shadow: var(--lg-glow), 0 8px 22px rgba(21, 42, 140, 0.28) !important;
     font-weight: 700;
     transform: none;
 }
@@ -244,8 +244,8 @@ body.lg-app {
     align-items: center !important;
     justify-content: center !important;
     font-size: 1.05rem !important;
-    background: rgba(220, 38, 38, 0.18);
-    color: #fca5a5;
+    background: rgba(25, 56, 184, 0.18);
+    color: #7DD3D1;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
     transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
     z-index: 1;
@@ -260,9 +260,9 @@ body.lg-app {
 }
 
 .sidebar-nav .nav-item:nth-of-type(1) .nav-icon,
-.mobile-sidebar .nav-item:nth-of-type(1) .nav-icon { background: rgba(220, 38, 38, 0.22); color: #fca5a5; }
+.mobile-sidebar .nav-item:nth-of-type(1) .nav-icon { background: rgba(25, 56, 184, 0.22); color: #7DD3D1; }
 .sidebar-nav .nav-item:nth-of-type(2) .nav-icon,
-.mobile-sidebar .nav-item:nth-of-type(2) .nav-icon { background: rgba(244, 63, 94, 0.22); color: #fb7185; }
+.mobile-sidebar .nav-item:nth-of-type(2) .nav-icon { background: rgba(244, 63, 94, 0.22); color: #5EEAD4; }
 .sidebar-nav .nav-item:nth-of-type(3) .nav-icon,
 .mobile-sidebar .nav-item:nth-of-type(3) .nav-icon { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
 .sidebar-nav .nav-item:nth-of-type(4) .nav-icon,
@@ -286,7 +286,7 @@ body.lg-app {
 .sidebar-nav .nav-item:nth-of-type(13) .nav-icon,
 .mobile-sidebar .nav-item:nth-of-type(13) .nav-icon { background: rgba(251, 191, 36, 0.2); color: #fcd34d; }
 .sidebar-nav .nav-item:nth-of-type(14) .nav-icon,
-.mobile-sidebar .nav-item:nth-of-type(14) .nav-icon { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+.mobile-sidebar .nav-item:nth-of-type(14) .nav-icon { background: rgba(244, 63, 94, 0.2); color: #5EEAD4; }
 
 .sidebar-nav .nav-item:hover .nav-icon,
 .mobile-sidebar .nav-item:hover .nav-icon {
@@ -303,14 +303,14 @@ body.lg-app {
 
 .sidebar-nav .nav-item[href*="logout"],
 .mobile-sidebar .nav-item[href*="logout"] {
-    color: #fda4af !important;
-    background: rgba(127, 29, 29, 0.16) !important;
+    color: #93C5FD !important;
+    background: rgba(25, 56, 184, 0.16) !important;
 }
 
 .sidebar-nav .nav-item[href*="logout"] .nav-icon,
 .mobile-sidebar .nav-item[href*="logout"] .nav-icon {
-    background: rgba(220, 38, 38, 0.2) !important;
-    color: #fb7185 !important;
+    background: rgba(25, 56, 184, 0.2) !important;
+    color: #5EEAD4 !important;
 }
 
 @keyframes lg-pulse {
@@ -324,7 +324,7 @@ body.lg-app {
 }
 
 @keyframes lg-avatar-glow {
-    0%, 100% { box-shadow: 0 0 16px rgba(220, 38, 38, 0.32); }
+    0%, 100% { box-shadow: 0 0 16px rgba(25, 56, 184, 0.32); }
     50% { box-shadow: 0 0 28px rgba(244, 63, 94, 0.58); }
 }
 
@@ -376,7 +376,7 @@ body.lg-app {
 
 .sidebar-nav hr,
 .mobile-sidebar hr {
-    border-color: rgba(127, 29, 29, 0.25) !important;
+    border-color: rgba(25, 56, 184, 0.25) !important;
     opacity: 1;
 }
 
@@ -397,7 +397,7 @@ body.lg-app {
 }
 
 .btn-menu {
-    background: rgba(127, 29, 29, 0.45) !important;
+    background: rgba(25, 56, 184, 0.45) !important;
     border: 1px solid rgba(239, 68, 68, 0.3) !important;
     border-radius: 12px !important;
     color: #fff !important;
@@ -452,7 +452,7 @@ body.lg-app {
 
 .header-title h1 span,
 .header-title p {
-    color: #f87171 !important;
+    color: #5B8DEF !important;
 }
 
 .header-title p {
@@ -504,16 +504,16 @@ body.lg-app {
 .supervisor-class-card:hover {
     transform: translateY(-4px);
     border-color: var(--lg-border-hot) !important;
-    box-shadow: 0 12px 36px rgba(220, 38, 38, 0.18), var(--lg-shadow) !important;
+    box-shadow: 0 12px 36px rgba(25, 56, 184, 0.18), var(--lg-shadow) !important;
 }
 
 .card > .card-header,
 .si-card .card-header,
 .classes-card .card-header,
 .mind-lingo-page .card-header {
-    background: linear-gradient(90deg, rgba(127, 29, 29, 0.55), rgba(190, 18, 60, 0.32)) !important;
+    background: linear-gradient(90deg, rgba(25, 56, 184, 0.55), rgba(21, 42, 140, 0.32)) !important;
     color: #fff !important;
-    border-bottom: 1px solid rgba(127, 29, 29, 0.25) !important;
+    border-bottom: 1px solid rgba(25, 56, 184, 0.25) !important;
 }
 
 .eas-card .card-header,
@@ -538,7 +538,7 @@ body.lg-app {
 .bg-message,
 .bg-observation,
 .bg-profile {
-    background: linear-gradient(145deg, rgba(220, 38, 38, 0.16), rgba(14, 14, 22, 0.55)) !important;
+    background: linear-gradient(145deg, rgba(25, 56, 184, 0.16), rgba(14, 14, 22, 0.55)) !important;
     border-color: var(--lg-border) !important;
 }
 
@@ -565,10 +565,10 @@ body.lg-app {
 .btn-primary,
 .plc-btn-primary,
 .plc-tab.active {
-    background: linear-gradient(90deg, #dc2626, #be123c) !important;
+    background: linear-gradient(90deg, #1938B8, #152A8C) !important;
     border: 1px solid rgba(248, 113, 113, 0.32) !important;
     color: #fff !important;
-    box-shadow: 0 0 16px rgba(220, 38, 38, 0.28);
+    box-shadow: 0 0 16px rgba(25, 56, 184, 0.28);
 }
 
 .btn-danger:hover,
@@ -595,10 +595,10 @@ body.lg-app {
 }
 
 .btn-info {
-    background: linear-gradient(90deg, #dc2626, #be123c) !important;
+    background: linear-gradient(90deg, #1938B8, #152A8C) !important;
     border: 1px solid rgba(248, 113, 113, 0.32) !important;
     color: #fff !important;
-    box-shadow: 0 0 16px rgba(220, 38, 38, 0.28);
+    box-shadow: 0 0 16px rgba(25, 56, 184, 0.28);
 }
 
 .btn-secondary,
@@ -614,9 +614,9 @@ body.lg-app {
 .btn-outline-primary,
 .btn-outline-success {
     border-width: 1px !important;
-    color: #fecaca !important;
+    color: #BFDBFE !important;
     border-color: rgba(248, 113, 113, 0.4) !important;
-    background: rgba(127, 29, 29, 0.12) !important;
+    background: rgba(25, 56, 184, 0.12) !important;
 }
 
 .btn-outline-light:hover,
@@ -627,9 +627,9 @@ body.lg-app {
 }
 
 .btn-logout {
-    background: rgba(127, 29, 29, 0.28) !important;
-    border: 1px solid rgba(127, 29, 29, 0.5) !important;
-    color: #fecaca !important;
+    background: rgba(25, 56, 184, 0.28) !important;
+    border: 1px solid rgba(25, 56, 184, 0.5) !important;
+    color: #BFDBFE !important;
 }
 
 /* Forms */
@@ -697,7 +697,7 @@ textarea.form-control,
 .plc-select:focus,
 .plc-search:focus {
     border-color: #ef4444 !important;
-    box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.22) !important;
+    box-shadow: 0 0 0 0.2rem rgba(25, 56, 184, 0.22) !important;
     outline: none !important;
 }
 
@@ -720,8 +720,8 @@ label {
 }
 
 .form-check-input:checked {
-    background-color: #dc2626 !important;
-    border-color: #f87171 !important;
+    background-color: #1938B8 !important;
+    border-color: #5B8DEF !important;
 }
 
 .form-check-input {
@@ -730,17 +730,17 @@ label {
 }
 
 .input-group-text {
-    background: rgba(127, 29, 29, 0.28) !important;
+    background: rgba(25, 56, 184, 0.28) !important;
     border: 1px solid var(--lg-border) !important;
-    color: #fecaca !important;
+    color: #BFDBFE !important;
 }
 
 /* Tables */
 .table {
     --bs-table-bg: transparent !important;
     --bs-table-color: #e2e8f0 !important;
-    --bs-table-border-color: rgba(127, 29, 29, 0.22) !important;
-    --bs-table-hover-bg: rgba(127, 29, 29, 0.18) !important;
+    --bs-table-border-color: rgba(25, 56, 184, 0.22) !important;
+    --bs-table-hover-bg: rgba(25, 56, 184, 0.18) !important;
     --bs-table-hover-color: #fff !important;
     --bs-table-striped-bg: rgba(255, 255, 255, 0.03) !important;
     color: #e2e8f0 !important;
@@ -749,7 +749,7 @@ label {
 .table > :not(caption) > * > * {
     background-color: transparent !important;
     color: inherit !important;
-    border-bottom-color: rgba(127, 29, 29, 0.2) !important;
+    border-bottom-color: rgba(25, 56, 184, 0.2) !important;
 }
 
 .table thead th,
@@ -757,18 +757,18 @@ label {
 .table-light,
 .si-table thead th,
 .classes-table thead th {
-    background: rgba(127, 29, 29, 0.38) !important;
+    background: rgba(25, 56, 184, 0.38) !important;
     color: #fff !important;
-    --bs-table-bg: rgba(127, 29, 29, 0.38) !important;
+    --bs-table-bg: rgba(25, 56, 184, 0.38) !important;
 }
 
 .table-bordered {
-    border-color: rgba(127, 29, 29, 0.22) !important;
+    border-color: rgba(25, 56, 184, 0.22) !important;
 }
 
 .si-table tbody tr:hover,
 .classes-table tbody tr:hover {
-    background: rgba(220, 38, 38, 0.12) !important;
+    background: rgba(25, 56, 184, 0.12) !important;
 }
 
 /* Modals / dropdowns / alerts — always on body, never trapped in overflow wrappers */
@@ -811,7 +811,7 @@ label {
 .modal-header.bg-success,
 .modal-header.bg-warning,
 .accordion-button {
-    background: linear-gradient(90deg, rgba(127, 29, 29, 0.7), rgba(190, 18, 60, 0.4)) !important;
+    background: linear-gradient(90deg, rgba(25, 56, 184, 0.7), rgba(21, 42, 140, 0.4)) !important;
     color: #fff !important;
     border: 0 !important;
 }
@@ -822,7 +822,7 @@ label {
 
 .modal-footer {
     background: transparent !important;
-    border-top: 1px solid rgba(127, 29, 29, 0.25) !important;
+    border-top: 1px solid rgba(25, 56, 184, 0.25) !important;
 }
 
 .btn-close {
@@ -837,7 +837,7 @@ label {
     border: 1px solid var(--lg-border-hot) !important;
     border-radius: 16px !important;
     color: #e2e8f0 !important;
-    box-shadow: 0 12px 36px rgba(220, 38, 38, 0.22) !important;
+    box-shadow: 0 12px 36px rgba(25, 56, 184, 0.22) !important;
 }
 
 .dropdown-item {
@@ -846,7 +846,7 @@ label {
 
 .dropdown-item:hover,
 .plc-hit:hover {
-    background: rgba(127, 29, 29, 0.4) !important;
+    background: rgba(25, 56, 184, 0.4) !important;
     color: #fff !important;
 }
 
@@ -862,9 +862,9 @@ label {
 }
 
 .alert-danger {
-    background: rgba(127, 29, 29, 0.45) !important;
+    background: rgba(25, 56, 184, 0.45) !important;
     border: 1px solid rgba(239, 68, 68, 0.4) !important;
-    color: #fecaca !important;
+    color: #BFDBFE !important;
 }
 
 .alert-warning {
@@ -881,7 +881,7 @@ label {
 
 /* Tabs / pagination / badges */
 .nav-tabs {
-    border-bottom-color: rgba(127, 29, 29, 0.28) !important;
+    border-bottom-color: rgba(25, 56, 184, 0.28) !important;
 }
 
 .nav-tabs .nav-link {
@@ -893,7 +893,7 @@ label {
 }
 
 .nav-tabs .nav-link.active {
-    background: linear-gradient(90deg, #dc2626, #be123c) !important;
+    background: linear-gradient(90deg, #1938B8, #152A8C) !important;
     color: #fff !important;
     border-color: rgba(248, 113, 113, 0.3) !important;
 }
@@ -905,8 +905,8 @@ label {
 }
 
 .pagination .page-item.active .page-link {
-    background: #dc2626 !important;
-    border-color: #f87171 !important;
+    background: #1938B8 !important;
+    border-color: #5B8DEF !important;
 }
 
 .badge.bg-light {
@@ -917,7 +917,7 @@ label {
 .list-group-item {
     background: transparent !important;
     color: var(--lg-text) !important;
-    border-color: rgba(127, 29, 29, 0.2) !important;
+    border-color: rgba(25, 56, 184, 0.2) !important;
 }
 
 .progress {
@@ -956,7 +956,7 @@ label {
 .live-date,
 .filter-group label,
 .time-chips-container label {
-    color: #f87171 !important;
+    color: #5B8DEF !important;
 }
 
 .live-date,
@@ -975,7 +975,7 @@ label {
 
 .time-chip.active,
 .plc-tab.active {
-    background: linear-gradient(90deg, #dc2626, #be123c) !important;
+    background: linear-gradient(90deg, #1938B8, #152A8C) !important;
     color: #fff !important;
     border-color: rgba(248, 113, 113, 0.35) !important;
     box-shadow: var(--lg-glow);
@@ -992,19 +992,19 @@ label {
 }
 
 .edu-cal-today {
-    background: #dc2626 !important;
+    background: #1938B8 !important;
 }
 .edu-cal-today span {
     background: transparent !important;
-    color: #fca5a5 !important;
+    color: #7DD3D1 !important;
 }
 
 .edu-cal-scroll {
-    scrollbar-color: #dc2626 rgba(255, 255, 255, 0.08);
+    scrollbar-color: #1938B8 rgba(255, 255, 255, 0.08);
 }
 
 .messages-widget .message-row {
-    border-bottom: 1px solid rgba(127, 29, 29, 0.22) !important;
+    border-bottom: 1px solid rgba(25, 56, 184, 0.22) !important;
 }
 
 .messages-widget .last-message,
@@ -1013,7 +1013,7 @@ label {
 }
 
 .messages-widget a {
-    color: #fca5a5 !important;
+    color: #7DD3D1 !important;
 }
 
 .si-empty {
@@ -1029,7 +1029,7 @@ label {
 }
 
 .si-term .head {
-    background: linear-gradient(90deg, rgba(127, 29, 29, 0.55), rgba(190, 18, 60, 0.32)) !important;
+    background: linear-gradient(90deg, rgba(25, 56, 184, 0.55), rgba(21, 42, 140, 0.32)) !important;
 }
 
 .text-muted {
@@ -1061,7 +1061,7 @@ body.dashboard-body {
 }
 
 .mind-lingo-page .range-value {
-    background: #dc2626 !important;
+    background: #1938B8 !important;
 }
 
 /* Bookstore modal stays warm, just sit on glass */
@@ -1176,7 +1176,7 @@ body.dashboard-body {
 .card-header.bg-success,
 .card-header.bg-info,
 .user-management-card .card-header {
-    background: linear-gradient(90deg, rgba(127, 29, 29, 0.7), rgba(190, 18, 60, 0.4)) !important;
+    background: linear-gradient(90deg, rgba(25, 56, 184, 0.7), rgba(21, 42, 140, 0.4)) !important;
     color: #fff !important;
 }
 
@@ -1212,7 +1212,7 @@ body.dashboard-body {
     color: var(--lg-text) !important;
 }
 .message-item.teacher {
-    background: rgba(127, 29, 29, 0.35) !important;
+    background: rgba(25, 56, 184, 0.35) !important;
     color: #fff !important;
 }
 .message-item.student {
@@ -1249,7 +1249,7 @@ body.dashboard-body {
 
 .report-canvas {
     background: linear-gradient(145deg, #0c0a12 0%, #161022 100%) !important;
-    border: 1px solid rgba(127, 29, 29, 0.35);
+    border: 1px solid rgba(25, 56, 184, 0.35);
 }
 
 .modal .btn-warning {
@@ -1257,29 +1257,29 @@ body.dashboard-body {
 }
 
 .messages-widget a {
-    color: #fca5a5 !important;
+    color: #7DD3D1 !important;
 }
 
 .bg-primary:not(.btn):not(.badge):not(.nav-link) {
-    background-color: rgba(127, 29, 29, 0.4) !important;
+    background-color: rgba(25, 56, 184, 0.4) !important;
     background-image: none !important;
 }
 .bg-primary.bg-opacity-10,
 .teacher-info {
-    background: rgba(127, 29, 29, 0.22) !important;
+    background: rgba(25, 56, 184, 0.22) !important;
     border: 1px solid var(--lg-border) !important;
     color: #fff !important;
 }
 .text-primary {
-    color: #fca5a5 !important;
+    color: #7DD3D1 !important;
 }
 .teacher-info h6,
 .teacher-info .text-primary {
-    color: #fecaca !important;
+    color: #BFDBFE !important;
 }
 
 .accordion-button:not(.collapsed) {
-    background: linear-gradient(90deg, rgba(127, 29, 29, 0.7), rgba(190, 18, 60, 0.4)) !important;
+    background: linear-gradient(90deg, rgba(25, 56, 184, 0.7), rgba(21, 42, 140, 0.4)) !important;
     color: #fff !important;
     box-shadow: none !important;
 }
@@ -1297,8 +1297,8 @@ select option {
 }
 .lg-student-meta {
     font-size: 0.8rem;
-    color: #fda4af;
-    background: rgba(127, 29, 29, 0.22);
+    color: #93C5FD;
+    background: rgba(25, 56, 184, 0.22);
     border: 1px solid rgba(248, 113, 113, 0.22);
     border-radius: 999px;
     padding: 4px 10px;
@@ -1343,8 +1343,8 @@ select option {
 }
 #editClassModal .student-card.selected {
     border-color: rgba(248, 113, 113, 0.55);
-    background: linear-gradient(145deg, rgba(220, 38, 38, 0.32), rgba(14, 14, 22, 0.78));
-    box-shadow: 0 0 16px rgba(220, 38, 38, 0.22);
+    background: linear-gradient(145deg, rgba(25, 56, 184, 0.32), rgba(14, 14, 22, 0.78));
+    box-shadow: 0 0 16px rgba(25, 56, 184, 0.22);
 }
 #editClassModal .student-card .student-name {
     font-weight: 700;
@@ -1355,7 +1355,7 @@ select option {
     color: #94a3b8;
 }
 #editClassModal .student-card.selected .student-code {
-    color: #fecaca;
+    color: #BFDBFE;
 }
 #editClassModal .student-card .select-check {
     position: absolute;
@@ -1384,7 +1384,7 @@ select option {
 .lg-participants-class {
     flex: 1 1 auto;
     min-width: 0;
-    background: linear-gradient(90deg, rgba(127, 29, 29, 0.55), rgba(190, 18, 60, 0.28));
+    background: linear-gradient(90deg, rgba(25, 56, 184, 0.55), rgba(21, 42, 140, 0.28));
     border: 1px solid rgba(248, 113, 113, 0.25);
     border-radius: 14px;
     padding: 12px 16px;
@@ -1392,7 +1392,7 @@ select option {
     color: #fff;
 }
 .lg-participants-sub {
-    color: #fda4af;
+    color: #93C5FD;
     margin: -6px 0 14px;
 }
 .lg-participants-grid {
@@ -1424,8 +1424,8 @@ select option {
     align-self: flex-start;
     padding: 3px 10px;
     border-radius: 999px;
-    background: rgba(220, 38, 38, 0.22);
-    color: #fecaca;
+    background: rgba(25, 56, 184, 0.22);
+    color: #BFDBFE;
     font-size: 0.78rem;
     font-variant-numeric: tabular-nums;
 }
@@ -1441,7 +1441,7 @@ select option {
     color: #94a3b8;
 }
 .lg-student-status.is-error {
-    color: #fda4af;
+    color: #93C5FD;
 }
 .selected-student-tag {
     display: inline-flex;
@@ -1449,7 +1449,7 @@ select option {
     gap: 8px;
     padding: 6px 10px;
     border-radius: 999px;
-    background: rgba(220, 38, 38, 0.22);
+    background: rgba(25, 56, 184, 0.22);
     border: 1px solid rgba(248, 113, 113, 0.32);
     color: #fff;
     font-size: 0.82rem;
@@ -1467,8 +1467,8 @@ select option {
     line-height: 1;
 }
 .badge.bg-info {
-    background: rgba(220, 38, 38, 0.28) !important;
-    color: #fecaca !important;
+    background: rgba(25, 56, 184, 0.28) !important;
+    color: #BFDBFE !important;
 }
 
 /* Session plan details: LTR English fields + jalali picker */
@@ -1673,7 +1673,7 @@ select option {
     background: linear-gradient(165deg, rgba(244, 63, 94, 0.34), rgba(14, 14, 22, 0.78)) !important;
     border-color: rgba(251, 113, 133, 0.42) !important;
 }
-.teacher-main-content .bg-session .card-icon { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+.teacher-main-content .bg-session .card-icon { background: rgba(244, 63, 94, 0.28); color: #93C5FD; }
 
 .teacher-main-content .bg-termplan {
     background: linear-gradient(165deg, rgba(6, 182, 212, 0.34), rgba(14, 14, 22, 0.78)) !important;
@@ -1685,7 +1685,7 @@ select option {
     background: linear-gradient(165deg, rgba(239, 68, 68, 0.36), rgba(14, 14, 22, 0.78)) !important;
     border-color: rgba(248, 113, 113, 0.42) !important;
 }
-.teacher-main-content .bg-error .card-icon { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+.teacher-main-content .bg-error .card-icon { background: rgba(239, 68, 68, 0.28); color: #BFDBFE; }
 
 .teacher-main-content .bg-held,
 .teacher-main-content .bg-observation {
@@ -1761,8 +1761,8 @@ select option {
 .teacher-main-content .row > [class*="col-"]:nth-child(4) .card-icon { background: rgba(245, 158, 11, 0.28); color: #fcd34d; }
 .teacher-main-content .row > [class*="col-"]:nth-child(5) .card-icon { background: rgba(236, 72, 153, 0.28); color: #f9a8d4; }
 .teacher-main-content .row > [class*="col-"]:nth-child(6) .card-icon { background: rgba(249, 115, 22, 0.28); color: #fdba74; }
-.teacher-main-content .row > [class*="col-"]:nth-child(7) .card-icon { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
-.teacher-main-content .row > [class*="col-"]:nth-child(8) .card-icon { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+.teacher-main-content .row > [class*="col-"]:nth-child(7) .card-icon { background: rgba(239, 68, 68, 0.28); color: #BFDBFE; }
+.teacher-main-content .row > [class*="col-"]:nth-child(8) .card-icon { background: rgba(244, 63, 94, 0.28); color: #93C5FD; }
 .teacher-main-content .row > [class*="col-"] .dashboard-card.bg-class {
     background: linear-gradient(165deg, rgba(14, 165, 233, 0.34), rgba(14, 14, 22, 0.78)) !important;
     border-color: rgba(56, 189, 248, 0.42) !important;
@@ -1813,9 +1813,9 @@ select option {
     border-color: rgba(96, 165, 250, 0.42) !important;
 }
 .teacher-main-content .row > [class*="col-"] .dashboard-card.bg-assignment .card-icon { background: rgba(59, 130, 246, 0.28); color: #93c5fd; }
-.teacher-main-content .row > [class*="col-"] .dashboard-card.bg-session .card-icon { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+.teacher-main-content .row > [class*="col-"] .dashboard-card.bg-session .card-icon { background: rgba(244, 63, 94, 0.28); color: #93C5FD; }
 .teacher-main-content .row > [class*="col-"] .dashboard-card.bg-termplan .card-icon { background: rgba(6, 182, 212, 0.28); color: #67e8f9; }
-.teacher-main-content .row > [class*="col-"] .dashboard-card.bg-error .card-icon { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+.teacher-main-content .row > [class*="col-"] .dashboard-card.bg-error .card-icon { background: rgba(239, 68, 68, 0.28); color: #BFDBFE; }
 .teacher-main-content .row > [class*="col-"] .dashboard-card.bg-observation .card-icon { background: rgba(249, 115, 22, 0.28); color: #fdba74; }
 .teacher-main-content .row > [class*="col-"] .dashboard-card.bg-remark .card-icon { background: rgba(236, 72, 153, 0.28); color: #f9a8d4; }
 .teacher-main-content .card-icon svg path,
@@ -1931,13 +1931,13 @@ select option {
 }
 
 .supervisor-main-content .row > [class*="col-"]:nth-child(1) .card-icon { background: rgba(16, 185, 129, 0.28); color: #6ee7b7; }
-.supervisor-main-content .row > [class*="col-"]:nth-child(2) .card-icon { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+.supervisor-main-content .row > [class*="col-"]:nth-child(2) .card-icon { background: rgba(244, 63, 94, 0.28); color: #93C5FD; }
 .supervisor-main-content .row > [class*="col-"]:nth-child(3) .card-icon { background: rgba(14, 165, 233, 0.28); color: #7dd3fc; }
 .supervisor-main-content .row > [class*="col-"]:nth-child(4) .card-icon { background: rgba(16, 185, 129, 0.28); color: #6ee7b7; }
 .supervisor-main-content .row > [class*="col-"]:nth-child(5) .card-icon { background: rgba(139, 92, 246, 0.28); color: #ddd6fe; }
 .supervisor-main-content .row > [class*="col-"]:nth-child(6) .card-icon { background: rgba(245, 158, 11, 0.28); color: #fcd34d; }
-.supervisor-main-content .row > [class*="col-"]:nth-child(7) .card-icon { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
-.supervisor-main-content .row > [class*="col-"]:nth-child(8) .card-icon { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+.supervisor-main-content .row > [class*="col-"]:nth-child(7) .card-icon { background: rgba(244, 63, 94, 0.28); color: #93C5FD; }
+.supervisor-main-content .row > [class*="col-"]:nth-child(8) .card-icon { background: rgba(239, 68, 68, 0.28); color: #BFDBFE; }
 .supervisor-main-content .row > [class*="col-"]:nth-child(9) .card-icon { background: rgba(249, 115, 22, 0.28); color: #fdba74; }
 .supervisor-main-content .row > [class*="col-"]:nth-child(10) .card-icon { background: rgba(6, 182, 212, 0.28); color: #67e8f9; }
 .supervisor-main-content .row > [class*="col-"]:nth-child(11) .card-icon { background: rgba(59, 130, 246, 0.28); color: #93c5fd; }
@@ -2013,15 +2013,15 @@ select option {
 }
 
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-placement .card-icon { background: rgba(16, 185, 129, 0.28); color: #6ee7b7; }
-.supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-eas .card-icon { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+.supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-eas .card-icon { background: rgba(244, 63, 94, 0.28); color: #93C5FD; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-class .card-icon { background: rgba(14, 165, 233, 0.28); color: #7dd3fc; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-attendance .card-icon { background: rgba(16, 185, 129, 0.28); color: #6ee7b7; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-quiz .card-icon { background: rgba(139, 92, 246, 0.28); color: #ddd6fe; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-homework .card-icon { background: rgba(245, 158, 11, 0.28); color: #fcd34d; }
-.supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-session .card-icon { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+.supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-session .card-icon { background: rgba(244, 63, 94, 0.28); color: #93C5FD; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-termplan .card-icon { background: rgba(6, 182, 212, 0.28); color: #67e8f9; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-quizbooks .card-icon { background: rgba(99, 102, 241, 0.28); color: #c7d2fe; }
-.supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-error .card-icon { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+.supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-error .card-icon { background: rgba(239, 68, 68, 0.28); color: #BFDBFE; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-observation .card-icon,
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-held .card-icon { background: rgba(249, 115, 22, 0.28); color: #fdba74; }
 .supervisor-main-content .row > [class*="col-"] .dashboard-card.bg-users .card-icon { background: rgba(6, 182, 212, 0.28); color: #67e8f9; }
@@ -2081,7 +2081,7 @@ select option {
 #editAttendanceModal .btn-not-submitted.active {
     background: rgba(239, 68, 68, 0.28) !important;
     border-color: rgba(248, 113, 113, 0.7) !important;
-    color: #fecaca !important;
+    color: #BFDBFE !important;
 }
 
 .class-live-dot {

@@ -80,7 +80,7 @@ $psych_tests_active = in_array($current_page, [
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="../../assets/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link href="../../assets/css/dashboard-style.css?v=<?= time() ?>" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lg27" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-edu1" rel="stylesheet">
     <link href="../../assets/css/consultant.css?v=c1" rel="stylesheet">
     <?php if (!empty($wall) && !empty($wall['css'])): ?>
     <link href="<?= htmlspecialchars($wall['css']) ?>" rel="stylesheet">

@@ -19,10 +19,10 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="ورود دانش‌آموز و استاد به پنل آموزشگاه زبان غزال. این صفحه برای گوگل نیست.">
-    <title>ورود به پنل آموزشگاه زبان غزال</title>
+    <meta name="description" content="ورود دانش‌آموز و استاد به پنل آموزشگاه زبان لرن‌مکس. این صفحه برای گوگل نیست.">
+    <title>ورود به پنل آموزشگاه زبان لرن‌مکس</title>
     <link href="assets/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link href="assets/css/liquid-glass.css?v=lg21" rel="stylesheet">
+    <link href="assets/css/liquid-glass.css?v=lm-edu1" rel="stylesheet">
     <style>
         @font-face {
             font-family: "YekanBakhFaNum";
@@ -43,11 +43,11 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
         }
         
         :root {
-            --primary: #dc2626;
-            --primary-dark: #be123c;
-            --primary-light: #f87171;
+            --primary: #1938B8;
+            --primary-dark: #152A8C;
+            --primary-light: #5B8DEF;
             --secondary: #e2e8f0;
-            --accent: #fca5a5;
+            --accent: #7DD3D1;
             --dark-bg: #08080C;
             --darker-bg: #08080C;
         }
@@ -73,7 +73,7 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
         
         .letter-particle {
             position: absolute;
-            color: rgb(205 47 47 / 76%);
+            color: rgb(25 56 184 / 76%);
             font-size: 20px;
             font-weight: bold;
             opacity: 0.5;
@@ -103,11 +103,11 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
             backdrop-filter: blur(28px);
             -webkit-backdrop-filter: blur(28px);
             border-radius: 32px;
-            border: 1px solid rgba(127, 29, 29, 0.32);
+            border: 1px solid rgba(25, 56, 184, 0.32);
             overflow: hidden;
             box-shadow: 
                 0 30px 70px rgba(0, 0, 0, 0.65),
-                0 0 40px rgba(220, 38, 38, 0.18);
+                0 0 40px rgba(25, 56, 184, 0.18);
             display: flex;
             height: 100%;
             position: relative;
@@ -115,7 +115,7 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
         
         .info-section {
             flex: 1;
-            background: linear-gradient(160deg, #dc2626, #9f1239 58%, #08080C);
+            background: linear-gradient(160deg, #1938B8, #152A8C 58%, #08080C);
             padding: 3.5rem 3rem;
             display: flex;
             flex-direction: column;
@@ -237,7 +237,7 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
             width: 100%;
             padding: 18px 24px;
             background: #12121C;
-            border: 1px solid rgba(127, 29, 29, 0.4);
+            border: 1px solid rgba(25, 56, 184, 0.4);
             border-radius: 999px;
             color: white;
             font-size: 1.1rem;
@@ -324,7 +324,7 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
         .submit-btn {
             width: 100%;
             padding: 18px;
-            background: linear-gradient(90deg, #dc2626, #e11d48, #be123c);
+            background: linear-gradient(90deg, #1938B8, #51B5B2, #152A8C);
             background-size: 200% 200%;
             border: 1px solid rgba(248, 113, 113, 0.3);
             border-radius: 999px;
@@ -504,9 +504,9 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
         <div class="login-card">
             <div class="info-section">
                 <div class="logo-container">
-                    <img src="assets/icons/android-chrome-192x192.png" alt="" class="logo-image">
+                    <img src="assets/learn-max-logo.png" alt="Learn Max" class="logo-image">
                 </div>
-                <h2 class="info-title">پنل آموزشی غزال</h2>
+                <h2 class="info-title">پنل آموزشی لرن‌مکس</h2>
 
             </div>
             

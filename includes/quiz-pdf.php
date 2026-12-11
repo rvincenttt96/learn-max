@@ -315,8 +315,37 @@ function quiz_pdf_parse_marked_pages($raw) {
 function quiz_pdf_clean_text($text) {
     $text = (string)$text;
     $text = str_replace("\r\n", "\n", $text);
+    $text = str_replace("\r", "\n", $text);
     $text = str_replace("\x00", '', $text);
+    $text = preg_replace('/[\x00-\x08\x0B\x0E-\x1F]/u', '', $text);
+    $text = preg_replace('/(\p{L})-\n(\p{L})/u', '$1$2', $text);
     $text = preg_replace("/[ \t]+/u", ' ', $text);
+    $lines = preg_split("/\n/u", $text);
+    $kept = [];
+    $prev = '';
+    foreach ($lines as $line) {
+        $line = trim((string)$line);
+        if ($line === '') {
+            if ($prev !== '') {
+                $kept[] = '';
+                $prev = '';
+            }
+            continue;
+        }
+        if (preg_match('/^(?:page\s*)?\d{1,4}$/i', $line)) {
+            continue;
+        }
+        if (preg_match('/^(photocopiable|copyright|\(c\)|all rights reserved|©|www\.|https?:)/i', $line)) {
+            continue;
+        }
+        $len = function_exists('mb_strlen') ? mb_strlen($line, 'UTF-8') : strlen($line);
+        if ($line === $prev && $len < 48) {
+            continue;
+        }
+        $kept[] = $line;
+        $prev = $line;
+    }
+    $text = implode("\n", $kept);
     $text = preg_replace("/\n{3,}/u", "\n\n", $text);
     return trim($text);
 }

@@ -370,9 +370,9 @@ $grades = $stmt->fetchAll();
                         
                         <div class="rc-header">
                             <div class="rc-logo-box">
-                                <img src="../../assets/images/2000-2000.jpg" alt="Ghazal Academy Logo" id="academy-logo">
+                                <img src="../../assets/images/2000-2000.jpg" alt="Learn Max Logo" id="academy-logo">
                             </div>
-                            <h1>GHAZAL ACADEMY</h1>
+                            <h1>LEARN MAX</h1>
                             <p>Term Performance Report</p>
                         </div>
 

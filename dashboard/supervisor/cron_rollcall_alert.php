@@ -12,7 +12,19 @@ require_once __DIR__ . '/../../includes/jdate.php';
 require_once __DIR__ . '/../../includes/rollcall.php';
 require_once __DIR__ . '/../../includes/alocom.php';
 require_once __DIR__ . '/../../includes/alocom-access.php';
-require_once __DIR__ . '/../../includes/schedule-days.php';
+require_once __DIR__ . '/../../includes/sms.php';
+require_once __DIR__ . '/../../includes/qc.php';
+require_once __DIR__ . '/../../includes/interviews.php';
+
+// ارسال خودکار پیامک یادآوری مصاحبه‌های فردا (هر روز از ساعت 10 صبح به بعد، با جلوگیری از ارسال تکراری)
+$current_hour_tehran = (int)date('H');
+if ($current_hour_tehran >= 10 && $current_hour_tehran <= 21) {
+    try {
+        interviews_send_tomorrow_reminders($pdo, false);
+    } catch (Throwable $e) {
+        error_log(date('[Y-m-d H:i:s] ') . "Interview reminder cron: " . $e->getMessage() . "\n", 3, __DIR__ . '/cron_error_log.txt');
+    }
+}
 
 try {
     $due = alocom_sync_due_classes($pdo);
@@ -27,8 +39,11 @@ try {
     }
 }
 
-// 1. کلاس‌های امروز بر اساس روزهای آزاد انتخاب‌شده
-if (schedule_days_today_code() === null) {
+// 1. تشخیص اینکه امروز روز زوج است یا فرد
+$today_eng_weekday = date('w'); // 0 (یکشنبه) تا 6 (شنبه)
+
+// در ایران: شنبه، دوشنبه، چهارشنبه -> زوج (even) | یکشنبه، سه‌شنبه، پنجشنبه -> فرد (odd)
+if ($today_eng_weekday == 5) {
     try {
         alocom_sync_class_access($pdo, false, false);
     } catch (Exception $e) {
@@ -40,24 +55,32 @@ if (schedule_days_today_code() === null) {
     exit("Today is Friday. No classes.");
 }
 
+$today_type = in_array($today_eng_weekday, [6, 1, 3]) ? 'even' : 'odd';
 $today_date = date('Y-m-d');
 $now = time();
 
 try {
     // 2. پیدا کردن تمام کلاس‌های فعال امروز که حذف یا آرشیو نشده‌اند
     $stmt = $pdo->prepare("
-        SELECT c.id, c.title, c.schedule, c.schedule_type, c.class_type, u.full_name as teacher_name
+        SELECT c.id, c.title, c.schedule, c.schedule_type, c.teacher_id, c.is_off_calendar, c.week_days,
+               u.full_name as teacher_name, u.phone as teacher_phone
         FROM classes c
         JOIN terms t ON c.term_id = t.id
         JOIN users u ON c.teacher_id = u.id
-        WHERE c.is_deleted = 0 AND " . term_sql_teaching('t') . "
+        WHERE ((IFNULL(c.is_off_calendar, 0) = 0 AND c.schedule_type = ?) OR (IFNULL(c.is_off_calendar, 0) = 1))
+          AND c.is_deleted = 0 AND " . term_sql_teaching('t') . "
           AND IFNULL(c.is_archived, 0) = 0
-          AND " . schedule_days_sql_today('c.schedule_type') . "
     ");
-    $stmt->execute();
+    $stmt->execute([$today_type]);
     $classes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($classes as $class) {
+        if (!empty($class['is_off_calendar'])) {
+            $allowed = array_map('intval', explode(',', (string)($class['week_days'] ?? '')));
+            if (!in_array((int)$today_eng_weekday, $allowed, true)) {
+                continue;
+            }
+        }
         if (empty($class['schedule']) || $class['schedule'] == 'تنظیم نشده') {
             continue;
         }
@@ -107,4 +130,11 @@ try {
     alocom_sync_class_access($pdo, false, false);
 } catch (Exception $e) {
     error_log(date('[Y-m-d H:i:s] ') . "AloCom access sync: " . $e->getMessage() . "\n", 3, __DIR__ . '/cron_error_log.txt');
+}
+
+// 3. بررسی و ارسال زمان‌بندی‌شده و لحظه‌ای پیامک‌های QC (فقط جلسات امروز در موعد مقرر با محدودیت سخت‌گیرانه)
+try {
+    qc_check_and_dispatch_sms_alerts($pdo);
+} catch (Exception $e) {
+    error_log(date('[Y-m-d H:i:s] ') . "Cron QC SMS Check Error: " . $e->getMessage() . "\n", 3, __DIR__ . '/cron_error_log.txt');
 }

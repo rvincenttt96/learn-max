@@ -3,6 +3,8 @@
  * Liara chat wrapper for quiz generation. Longer timeout than supervisor AI.
  */
 
+require_once __DIR__ . '/liara-ai-error.php';
+
 function quiz_ai_config() {
     static $cfg = null;
     if ($cfg !== null) {
@@ -20,7 +22,7 @@ function quiz_ai_json($data) {
     return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 
-function quiz_ai_http(array $payload) {
+function quiz_ai_http(array $payload, $timeout = 90) {
     $cfg = quiz_ai_config();
     $workspace = trim((string)($cfg['workspace_id'] ?? ''));
     $key = trim((string)($cfg['api_key'] ?? ''));
@@ -40,7 +42,7 @@ function quiz_ai_http(array $payload) {
             'Expect:',
         ],
         CURLOPT_POSTFIELDS => quiz_ai_json($payload),
-        CURLOPT_TIMEOUT => 90,
+        CURLOPT_TIMEOUT => max(20, (int)$timeout),
         CURLOPT_CONNECTTIMEOUT => 12,
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
@@ -62,12 +64,8 @@ function quiz_ai_http(array $payload) {
         throw new Exception($err !== '' ? $err : 'مدل لیارا الان در دسترس نیست.');
     }
     $decoded = json_decode((string)$raw, true);
-    if ($code === 402) {
-        throw new Exception('اعتبار لیارا کافی نیست.');
-    }
     if ($code < 200 || $code >= 300) {
-        $msg = is_array($decoded) ? (string)($decoded['error']['message'] ?? $decoded['message'] ?? '') : '';
-        throw new Exception($msg !== '' ? $msg : ('خطای لیارا (' . $code . ')'));
+        throw new Exception(ghazal_liara_http_error($code, $decoded));
     }
     if (!is_array($decoded)) {
         throw new Exception('پاسخ لیارا نامعتبر بود.');
@@ -116,7 +114,7 @@ function quiz_ai_system_prompt(array $tpl, $level_key, $difficulty) {
     if ($kind === 'writing') {
         $mark = (int)$tpl['mark'];
         return trim("
-You are the quiz writer for Ghazal Language Institute (آموزشگاه زبان غزل).
+You are the quiz writer for Ghazal English Academy (آموزشگاه زبان لرن‌مکس).
 Create ONE classroom writing TOPIC from the given coursebook excerpt only.
 This is not a test paper and not an essay task.
 Students will write a few lines about the topic. The teacher marks it later.
@@ -163,7 +161,7 @@ Rules:
         : 'Do not include listening_repetition.';
 
     return trim("
-You are the quiz writer for Ghazal Language Institute (آموزشگاه زبان غزل).
+You are the quiz writer for Ghazal English Academy (آموزشگاه زبان لرن‌مکس).
 Write classroom English quizzes from the given coursebook excerpt only.
 Do not invent grammar or vocabulary that is not supported by the excerpt.
 Questions, options, and answers MUST be in English.
@@ -201,27 +199,218 @@ Rules:
 ");
 }
 
-function quiz_ai_generate($excerpt, array $tpl, $level_key, $difficulty) {
+function quiz_ai_normalize_facts($data) {
+    if (!is_array($data)) {
+        return [];
+    }
+    if (isset($data['facts']) && is_array($data['facts'])) {
+        $data = $data['facts'];
+    }
+    $vocab = [];
+    foreach ((array)($data['vocab'] ?? []) as $row) {
+        if (is_string($row)) {
+            $word = trim($row);
+            $ex = '';
+        } else {
+            $word = trim((string)($row['word'] ?? $row['lemma'] ?? ''));
+            $ex = trim((string)($row['example'] ?? $row['meaning_or_example'] ?? $row['use'] ?? ''));
+        }
+        if ($word === '') {
+            continue;
+        }
+        $item = ['word' => $word];
+        if ($ex !== '') {
+            $item['example'] = $ex;
+        }
+        $vocab[] = $item;
+        if (count($vocab) >= 16) {
+            break;
+        }
+    }
+    $grammar = [];
+    foreach ((array)($data['grammar'] ?? []) as $row) {
+        $row = trim((string)$row);
+        if ($row === '') {
+            continue;
+        }
+        $grammar[] = $row;
+        if (count($grammar) >= 8) {
+            break;
+        }
+    }
+    $topics = [];
+    foreach ((array)($data['topics'] ?? []) as $row) {
+        $row = trim((string)$row);
+        if ($row === '') {
+            continue;
+        }
+        $topics[] = $row;
+        if (count($topics) >= 8) {
+            break;
+        }
+    }
+    $chunks = [];
+    foreach ((array)($data['chunks'] ?? $data['sentences_worth_testing'] ?? []) as $row) {
+        $row = trim((string)$row);
+        if ($row === '') {
+            continue;
+        }
+        $chunks[] = $row;
+        if (count($chunks) >= 8) {
+            break;
+        }
+    }
+    $out = [];
+    if ($vocab) {
+        $out['vocab'] = $vocab;
+    }
+    if ($grammar) {
+        $out['grammar'] = $grammar;
+    }
+    if ($topics) {
+        $out['topics'] = $topics;
+    }
+    if ($chunks) {
+        $out['chunks'] = $chunks;
+    }
+    return $out;
+}
+
+function quiz_ai_facts_text(array $facts) {
+    if (!$facts) {
+        return '';
+    }
+    $lines = [];
+    if (!empty($facts['vocab'])) {
+        $bits = [];
+        foreach ($facts['vocab'] as $row) {
+            $bit = (string)($row['word'] ?? '');
+            if (!empty($row['example'])) {
+                $bit .= ' (' . $row['example'] . ')';
+            }
+            if ($bit !== '') {
+                $bits[] = $bit;
+            }
+        }
+        if ($bits) {
+            $lines[] = 'Vocab: ' . implode('; ', $bits);
+        }
+    }
+    if (!empty($facts['grammar'])) {
+        $lines[] = 'Grammar: ' . implode('; ', $facts['grammar']);
+    }
+    if (!empty($facts['topics'])) {
+        $lines[] = 'Topics: ' . implode('; ', $facts['topics']);
+    }
+    if (!empty($facts['chunks'])) {
+        $lines[] = 'Testable lines:';
+        foreach ($facts['chunks'] as $chunk) {
+            $lines[] = '- ' . $chunk;
+        }
+    }
+    return implode("\n", $lines);
+}
+
+function quiz_ai_fewshot_text(array $examples) {
+    if (!$examples) {
+        return '';
+    }
+    $blocks = ['Good Ghazal classroom examples (match this style and difficulty; do not copy wording):'];
+    $n = 0;
+    foreach ($examples as $q) {
+        if (!is_array($q)) {
+            continue;
+        }
+        $prompt = trim((string)($q['prompt'] ?? ''));
+        if ($prompt === '') {
+            continue;
+        }
+        $n++;
+        $line = $n . '. skill=' . trim((string)($q['skill'] ?? '')) . ' type=' . trim((string)($q['type'] ?? '')) . "\nQ: " . $prompt;
+        if (!empty($q['options']) && is_array($q['options'])) {
+            $line .= "\nOptions: " . implode(' | ', array_map('strval', $q['options']));
+        }
+        $ans = trim((string)($q['answer'] ?? ''));
+        if ($ans !== '') {
+            $line .= "\nAnswer: " . $ans;
+        }
+        $blocks[] = $line;
+        if ($n >= 5) {
+            break;
+        }
+    }
+    return $n ? implode("\n\n", $blocks) : '';
+}
+
+function quiz_ai_extract_facts($excerpt, array $tpl, $level_key) {
+    $excerpt = trim((string)$excerpt);
+    if ($excerpt === '') {
+        return [];
+    }
+    $sys = trim("
+You extract classroom facts from an English coursebook excerpt for Ghazal English Academy.
+Use only the excerpt. Do not invent words, grammar, or names.
+Keep CEFR band {$tpl['cefr']} for level {$level_key}. Quiz: {$tpl['label']}.
+Return ONLY JSON:
+{\"vocab\":[{\"word\":\"\",\"example\":\"\"}],\"grammar\":[\"\"],\"topics\":[\"\"],\"chunks\":[\"short testable sentence from the book\"]}
+Limits: max 16 vocab items, max 8 grammar points, max 8 chunks.
+English only. No markdown.
+");
+    $payload = [
+        'model' => quiz_ai_model(),
+        'temperature' => 0.1,
+        'max_tokens' => 900,
+        'messages' => [
+            ['role' => 'system', 'content' => $sys],
+            ['role' => 'user', 'content' => $excerpt],
+        ],
+    ];
+    @set_time_limit(90);
+    $decoded = quiz_ai_http($payload, 50);
+    return quiz_ai_normalize_facts(quiz_ai_content($decoded));
+}
+
+function quiz_ai_generate($excerpt, array $tpl, $level_key, $difficulty, array $examples = []) {
     $excerpt = trim((string)$excerpt);
     if (function_exists('mb_strlen') ? mb_strlen($excerpt, 'UTF-8') < 80 : strlen($excerpt) < 80) {
         throw new Exception('متن صفحه‌های انتخاب‌شده خیلی کم است. صفحه دیگری از کتاب را بگیرید.');
     }
+    $facts = [];
+    try {
+        $facts = quiz_ai_extract_facts($excerpt, $tpl, $level_key);
+    } catch (Exception $e) {
+        error_log('quiz facts: ' . $e->getMessage());
+        $facts = [];
+    }
+    $user = "Coursebook excerpt (level {$level_key}):\n\n" . $excerpt;
+    $facts_txt = quiz_ai_facts_text($facts);
+    if ($facts_txt !== '') {
+        $user .= "\n\nExtracted facts (write questions from these; do not invent beyond the excerpt):\n" . $facts_txt;
+    }
+    $few = quiz_ai_fewshot_text($examples);
+    if ($few !== '') {
+        $user .= "\n\n" . $few;
+    }
     $payload = [
         'model' => quiz_ai_model(),
-        'temperature' => 0.5,
+        'temperature' => 0.4,
         'max_tokens' => 3500,
         'messages' => [
             ['role' => 'system', 'content' => quiz_ai_system_prompt($tpl, $level_key, $difficulty)],
-            ['role' => 'user', 'content' => "Coursebook excerpt (level {$level_key}):\n\n" . $excerpt],
+            ['role' => 'user', 'content' => $user],
         ],
     ];
-    @set_time_limit(120);
-    $decoded = quiz_ai_http($payload);
+    @set_time_limit(180);
+    $decoded = quiz_ai_http($payload, 90);
     $data = quiz_ai_content($decoded);
-    return quiz_ai_normalize_payload($data, $tpl);
+    $out = quiz_ai_normalize_payload($data, $tpl);
+    if ($facts) {
+        $out['_facts'] = $facts;
+    }
+    return $out;
 }
 
-function quiz_ai_replace_one($excerpt, array $tpl, $level_key, $difficulty, array $existing, array $old) {
+function quiz_ai_replace_one($excerpt, array $tpl, $level_key, $difficulty, array $existing, array $old, array $facts = [], array $examples = []) {
     $avoid = [];
     foreach ($existing as $q) {
         if (!empty($q['prompt'])) {
@@ -233,12 +422,20 @@ function quiz_ai_replace_one($excerpt, array $tpl, $level_key, $difficulty, arra
         . ($writing
             ? "\nReplace the writing TOPIC with a different one from the same pages. Return JSON {\"question\": {...same fields...}} only.\nDo not copy the existing prompt."
             : "\nReplace ONE question. Return JSON {\"question\": {...same fields...}} only.\nKeep the same skill and type. Do not copy any existing prompt.");
-    $user = "Coursebook excerpt:\n" . $excerpt
-        . "\n\nQuestion to replace:\n" . quiz_ai_json($old)
+    $user = "Coursebook excerpt:\n" . $excerpt;
+    $facts_txt = quiz_ai_facts_text($facts);
+    if ($facts_txt !== '') {
+        $user .= "\n\nExtracted facts:\n" . $facts_txt;
+    }
+    $few = quiz_ai_fewshot_text($examples);
+    if ($few !== '') {
+        $user .= "\n\n" . $few;
+    }
+    $user .= "\n\nQuestion to replace:\n" . quiz_ai_json($old)
         . "\n\nExisting prompts to avoid:\n" . implode("\n- ", array_slice($avoid, 0, 20));
     $payload = [
         'model' => quiz_ai_model(),
-        'temperature' => 0.7,
+        'temperature' => 0.55,
         'max_tokens' => 900,
         'messages' => [
             ['role' => 'system', 'content' => $sys],
@@ -246,7 +443,7 @@ function quiz_ai_replace_one($excerpt, array $tpl, $level_key, $difficulty, arra
         ],
     ];
     @set_time_limit(90);
-    $decoded = quiz_ai_http($payload);
+    $decoded = quiz_ai_http($payload, 70);
     $data = quiz_ai_content($decoded);
     $q = $data['question'] ?? $data;
     if (isset($q['questions'][0]) && is_array($q['questions'][0])) {

@@ -14,8 +14,8 @@
     border: 1px solid rgba(239, 68, 68, 0.45);
     border-radius: 18px;
     background: rgba(12, 10, 16, 0.72);
-    color: #fecaca;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(220, 38, 38, 0.25);
+    color: #BFDBFE;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(25, 56, 184, 0.25);
     backdrop-filter: blur(12px) saturate(140%);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     cursor: pointer;
@@ -110,7 +110,7 @@
 
 .sai-stat.is-dislike {
     border-color: rgba(248, 113, 113, 0.4);
-    color: #fecaca;
+    color: #BFDBFE;
 }
 
 .sai-turn {
@@ -154,7 +154,7 @@
 .sai-act.is-on {
     color: #fff;
     border-color: rgba(248, 113, 113, 0.7);
-    background: rgba(190, 18, 60, 0.45);
+    background: rgba(21, 42, 140, 0.45);
 }
 
 .sai-act-like.is-on {
@@ -184,8 +184,8 @@
 }
 
 .sai-toast.is-err {
-    background: rgba(127, 29, 29, 0.94);
-    color: #fecaca;
+    background: rgba(25, 56, 184, 0.94);
+    color: #BFDBFE;
 }
 
 .sai-toast.is-out {
@@ -234,13 +234,13 @@
 
 .sai-bubble.is-user {
     align-self: flex-end;
-    background: rgba(190, 18, 60, 0.72);
+    background: rgba(21, 42, 140, 0.72);
     color: #fff;
 }
 
 .sai-bubble.is-err {
-    background: rgba(127, 29, 29, 0.45);
-    color: #fecaca;
+    background: rgba(25, 56, 184, 0.45);
+    color: #BFDBFE;
 }
 
 .sai-chips {
@@ -293,7 +293,7 @@
 .sai-form button {
     border: 0;
     border-radius: 12px;
-    background: #be123c;
+    background: #152A8C;
     color: #fff;
     padding: 0 14px;
     font-weight: 700;

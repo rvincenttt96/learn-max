@@ -3438,7 +3438,7 @@ function supervisor_ai_system_prompt() {
     $info = supervisor_ai_date_pack(supervisor_ai_today(), 'امروز');
     $today = $info['jalali'] . ' (' . $info['weekday'] . '، روز ' . $info['day_kind'] . ')';
     return trim("
-تو دستیار فقط‌خواندنی سوپروایزر آموزشگاه زبان غزل هستی.
+تو دستیار فقط‌خواندنی سوپروایزر آموزشگاه زبان لرن‌مکس هستی.
 نقشهٔ پنل را می‌شناسی. فقط از ابزارها و دیتابیس جواب بده؛ حدس نزن و تاریخ را خودت تبدیل نکن.
 
 صفحات پنل:

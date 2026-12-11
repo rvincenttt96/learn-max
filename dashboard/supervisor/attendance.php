@@ -4,21 +4,24 @@ require_once 'layout.php';
 require_once '../../includes/db.php';
 require_once '../../includes/terms.php';
 require_once '../../includes/jdate.php';
-require_once '../../includes/schedule-days.php';
 require_role('supervisor');
 
 $tab = $_GET['tab'] ?? 'today';
 $tab = in_array($tab, ['today', 'odd', 'even']) ? $tab : 'today';
 
-$today_code = schedule_days_today_code();
-$is_friday = ($today_code === null);
+$today_weekday = jdate('w');
+$is_today_odd = in_array($today_weekday, [1, 3, 5]);
 
 if ($tab === 'today') {
-    $schedule_condition = $is_friday ? '1=0' : schedule_days_sql_today('c.schedule_type');
+    if ($today_weekday == 6) {
+        $schedule_condition = '1=0';
+    } else {
+        $schedule_condition = $is_today_odd ? "c.schedule_type = 'odd'" : "c.schedule_type = 'even'";
+    }
 } elseif ($tab === 'odd') {
-    $schedule_condition = schedule_days_sql_bucket('odd', 'c.schedule_type');
+    $schedule_condition = "c.schedule_type = 'odd'";
 } else {
-    $schedule_condition = schedule_days_sql_bucket('even', 'c.schedule_type');
+    $schedule_condition = "c.schedule_type = 'even'";
 }
 
 $stmt = $pdo->prepare("
@@ -80,7 +83,7 @@ foreach ($classes as $class) {
             <h4>
                 <?php
                 if ($tab == 'today') {
-                    echo $is_friday ? 'امروز جمعه است' : 'کلاسی برای امروز یافت نشد';
+                    echo $today_weekday == 6 ? 'امروز جمعه است' : 'کلاسی برای امروز یافت نشد';
                 } else {
                     echo 'کلاسی یافت نشد';
                 }
@@ -89,11 +92,10 @@ foreach ($classes as $class) {
             <p class="text-light">
                 <?php
                 if ($tab == 'today') {
-                    if ($is_friday) {
+                    if ($today_weekday == 6) {
                         echo 'جمعه روز تعطیل است.';
                     } else {
-                        $fa = schedule_day_defs()[$today_code]['fa'] ?? $today_code;
-                        echo 'کلاسی برای روز ' . $fa . ' تعریف نشده است.';
+                        echo 'کلاسی برای روز ' . ($is_today_odd ? 'فرد' : 'زوج') . ' تعریف نشده است.';
                     }
                 } else {
                     echo 'برای مشاهده حضور و غیاب، کلاسی تعریف کنید.';
@@ -265,7 +267,7 @@ function applySessionStats(classId, date, present, total) {
 }
 
 function showAttendanceDetails(classId, date) {
-    fetch('get-attendance-details.php?class_id=' + encodeURIComponent(classId) + '&date=' + encodeURIComponent(date))
+    fetch('get-attendance-details.php?class_id=' + encodeURIComponent(classId) + '&date=' + encodeURIComponent(date) + '&_t=' + Date.now(), { cache: 'no-store' })
     .then(function (response) { return response.json(); })
     .then(function (data) {
         if (data.success) {

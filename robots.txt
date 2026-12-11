@@ -1,3 +1,3 @@
-# panel.ghazalify.com — login and dashboards are not for search engines
+# edu.learnmaxacademy.ir — login and dashboards are not for search engines
 User-agent: *
 Disallow: /

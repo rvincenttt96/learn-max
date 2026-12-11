@@ -146,7 +146,7 @@ $labels = students_info_quiz_labels();
 #reportCardModal .modal-content { background:transparent; border:none; }
 #reportCardModal .modal-body { display:flex; flex-direction:column; align-items:center; padding:15px; }
 .download-btn { background:linear-gradient(45deg,#e94560,#ff2e63); color:#fff; border:none; padding:12px 25px; border-radius:12px; font-weight:700; margin-bottom:20px; }
-.report-canvas { width:100%; max-width:600px; font-family:'YekanBakhFaNum', Tahoma, Arial, sans-serif; background:linear-gradient(145deg,#0c0a12 0%,#161022 100%); border-radius:24px; padding:30px; color:#fff; border:1px solid rgba(127,29,29,.35); }
+.report-canvas { width:100%; max-width:600px; font-family:'YekanBakhFaNum', Tahoma, Arial, sans-serif; background:linear-gradient(145deg,#0c0a12 0%,#161022 100%); border-radius:24px; padding:30px; color:#fff; border:1px solid rgba(25, 56, 184,.35); }
 .rc-header { text-align:center; margin-bottom:24px; }
 .rc-student-info, .rc-grades-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
 .rc-grade-card, .rc-info-item { background:rgba(255,255,255,.04); border-radius:14px; padding:14px; }
@@ -161,7 +161,7 @@ $labels = students_info_quiz_labels();
                 <button class="download-btn" type="button" onclick="downloadReport()">Save as Image</button>
                 <div class="report-canvas" id="export-target">
                     <div class="rc-header">
-                        <h1>GHAZAL ACADEMY</h1>
+                        <h1>LEARN MAX</h1>
                         <p>Term Performance Report</p>
                     </div>
                     <div class="rc-student-info">

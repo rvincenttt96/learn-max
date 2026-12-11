@@ -90,6 +90,13 @@ function quiz_builder_ensure_schema(PDO $pdo) {
             // index exists
         }
         quiz_builder_backfill_course_keys($pdo);
+        $fb = __DIR__ . '/quiz-feedback.php';
+        if (is_file($fb)) {
+            require_once $fb;
+            if (function_exists('quiz_feedback_ensure')) {
+                quiz_feedback_ensure($pdo);
+            }
+        }
         $pdo->exec("
             CREATE TABLE IF NOT EXISTS quiz_book_pages (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -972,9 +979,45 @@ function quiz_builder_public_book(array $book, $for_level = '') {
     ];
 }
 
-function quiz_builder_excerpt(PDO $pdo, $book_id, $from, $to, $max_chars = 14000) {
+function quiz_builder_max_pages() {
+    return 8;
+}
+
+function quiz_builder_excerpt_max_chars() {
+    return 6500;
+}
+
+function quiz_builder_clean_page_body($text) {
+    $text = (string)$text;
+    if (function_exists('quiz_pdf_clean_text')) {
+        return quiz_pdf_clean_text($text);
+    }
+    $text = str_replace("\r\n", "\n", $text);
+    $text = preg_replace("/[ \t]+/u", ' ', $text);
+    $text = preg_replace("/\n{3,}/u", "\n\n", $text);
+    return trim($text);
+}
+
+function quiz_builder_page_is_useful($text) {
+    $text = trim((string)$text);
+    if ($text === '') {
+        return false;
+    }
+    $letters = preg_replace('/[^\p{L}]+/u', '', $text);
+    $n = function_exists('mb_strlen') ? mb_strlen((string)$letters, 'UTF-8') : strlen((string)$letters);
+    return $n >= 40;
+}
+
+function quiz_builder_excerpt(PDO $pdo, $book_id, $from, $to, $max_chars = 0) {
     $from = max(1, (int)$from);
     $to = max($from, (int)$to);
+    $span = quiz_builder_max_pages();
+    if (($to - $from + 1) > $span) {
+        $to = $from + $span - 1;
+    }
+    if ((int)$max_chars < 1) {
+        $max_chars = quiz_builder_excerpt_max_chars();
+    }
     $st = $pdo->prepare("
         SELECT page_no, body
         FROM quiz_book_pages
@@ -985,15 +1028,15 @@ function quiz_builder_excerpt(PDO $pdo, $book_id, $from, $to, $max_chars = 14000
     $chunks = [];
     $used = 0;
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $body = trim((string)($row['body'] ?? ''));
-        if ($body === '') {
+        $body = quiz_builder_clean_page_body($row['body'] ?? '');
+        if (!quiz_builder_page_is_useful($body)) {
             continue;
         }
         $piece = "--- Page " . (int)$row['page_no'] . " ---\n" . $body;
         $len = function_exists('mb_strlen') ? mb_strlen($piece, 'UTF-8') : strlen($piece);
         if ($used + $len > $max_chars) {
             $remain = $max_chars - $used;
-            if ($remain > 80) {
+            if ($remain > 120) {
                 $piece = function_exists('mb_substr')
                     ? mb_substr($piece, 0, $remain, 'UTF-8')
                     : substr($piece, 0, $remain);
