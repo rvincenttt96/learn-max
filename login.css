@@ -195,7 +195,7 @@ html.gz-app-ready #root main {
     height: auto;
   }
 
-  #root header button {
+  #root header button:not(.gz-term-btn):not(.gz-search-close-btn) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2868,4 +2868,51 @@ html, body, #root {
   border-color: rgba(81, 181, 178, 0.42) !important;
   background: rgba(25, 56, 184, 0.22) !important;
   color: #51B5B2 !important;
+}
+
+
+/* Learn Max port: mobile search close + keyboard offset (from Ghazal acc-ui) */
+:root { --gz-kb-offset: 0px; }
+
+html.gz-app-ready #root header button.gz-search-close-btn,
+.gz-search-close-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  background: rgba(25, 56, 184, 0.22) !important;
+  border: 1px solid rgba(81, 181, 178, 0.45) !important;
+  color: #7DD3D1 !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+html.gz-app-ready #root header button.gz-search-close-btn:active,
+.gz-search-close-btn:active {
+  transform: scale(0.92) !important;
+  background: rgba(25, 56, 184, 0.4) !important;
+}
+
+@media (max-width: 768px) {
+  html.gz-app-ready #root main,
+  html.gz-app-ready #gz-pay,
+  html.gz-app-ready #gz-books {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 16px) + var(--gz-kb-offset, 0px)) !important;
+  }
 }
