@@ -1,9 +1,11 @@
 <?php
 require_once '../../includes/db.php';
 require_once '../../includes/auth.php';
+require_once '../../includes/observation-forms.php';
 require_role('supervisor');
 
 try {
+    observation_forms_ensure_schema($pdo);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         throw new Exception('Invalid request.');
     }

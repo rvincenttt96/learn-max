@@ -14,11 +14,14 @@
     --lg-glass-strong: rgba(15, 15, 24, 0.94);
     --lg-input: #12121C;
     --lg-border: rgba(25, 56, 184, 0.32);
-    --lg-border-hot: rgba(239, 68, 68, 0.38);
+    --lg-border-hot: rgba(81, 181, 178, 0.42);
     --lg-text: #e2e8f0;
     --lg-muted: #94a3b8;
     --lg-blue: #1938B8;
-    --lg-teal: #152A8C;
+    --lg-teal: #51B5B2;
+    --lg-deep: #152A8C;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --lg-glow: 0 0 22px rgba(25, 56, 184, 0.35);
     --lg-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
     --dark-bg: #08080C;
@@ -390,6 +393,11 @@ body.lg-app {
     z-index: 1020 !important;
 }
 
+/* Keep the hamburger above the drawer so a second tap closes it. */
+html.mobile-nav-open .mobile-navbar {
+    z-index: 1110 !important;
+}
+
 .title-nav,
 .mobile-navbar .col.text-center {
     color: #fff !important;
@@ -397,14 +405,32 @@ body.lg-app {
 }
 
 .btn-menu {
-    background: rgba(25, 56, 184, 0.45) !important;
-    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    background: rgba(25, 56, 184, 0.55) !important;
+    border: 1px solid rgba(81, 181, 178, 0.45) !important;
     border-radius: 12px !important;
     color: #fff !important;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out) !important;
 }
 
-.btn-menu:hover {
-    background: rgba(185, 28, 28, 0.7) !important;
+@media (hover: hover) and (pointer: fine) {
+    .btn-menu:hover {
+        background: rgba(25, 56, 184, 0.78) !important;
+        border-color: rgba(81, 181, 178, 0.7) !important;
+    }
+}
+
+.btn-menu:active,
+.btn-menu.is-pressed {
+    transform: scale(0.97) !important;
+    background: rgba(21, 42, 140, 0.9) !important;
+}
+
+.btn-menu[aria-expanded="true"] {
+    background: rgba(81, 181, 178, 0.35) !important;
+    border-color: rgba(81, 181, 178, 0.75) !important;
 }
 
 .btn-menu svg {
@@ -418,20 +444,34 @@ body.lg-app {
     background: rgba(0, 0, 0, 0.62) !important;
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    z-index: 1030 !important;
+    z-index: 1090 !important;
 }
 
 .mobile-sidebar {
-    z-index: 1040 !important;
-    right: -280px !important;
+    z-index: 1100 !important;
+    top: 0 !important;
+    right: 0 !important;
     left: auto !important;
-    transform: none !important;
-    transition: right 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    width: min(280px, 86vw) !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    transform: translate3d(105%, 0, 0) !important;
+    transition: transform 240ms var(--ease-drawer) !important;
+    will-change: transform;
+    -webkit-overflow-scrolling: touch;
+    visibility: hidden;
 }
 
 .mobile-sidebar.show {
-    right: 0 !important;
-    transform: none !important;
+    transform: translate3d(0, 0, 0) !important;
+    visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-sidebar,
+    .btn-menu {
+        transition: none !important;
+    }
 }
 
 /* Page headers */

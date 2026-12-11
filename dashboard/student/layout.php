@@ -4,7 +4,8 @@
 require_once '../../includes/auth.php';
 require_once '../../includes/db.php';
 require_once '../../includes/terms.php';
-require_once '../../includes/class-live.php'; 
+require_once '../../includes/class-live.php';
+require_once __DIR__ . '/lang.php'; 
 if (!function_exists('ghazal_error_report') && is_file(__DIR__ . '/../../includes/error-log.php')) {
     require_once __DIR__ . '/../../includes/error-log.php';
 }
@@ -146,21 +147,29 @@ if ('serviceWorker' in navigator) {
         z-index: 1000;
     }
     .btn-menu {
-        background: rgba(255,255,255,0.2);
-        border: none;
+        background: rgba(25, 56, 184, 0.55);
+        border: 1px solid rgba(81, 181, 178, 0.45);
         width: 40px;
         height: 40px;
-        border-radius: 8px;
+        border-radius: 12px;
         color: white;
         font-size: 1.2rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.2s;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        user-select: none;
+        transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .btn-menu:hover {
-        background: rgba(255,255,255,0.3);
-        transform: scale(1.05);
+    @media (hover: hover) and (pointer: fine) {
+        .btn-menu:hover {
+            background: rgba(25, 56, 184, 0.78);
+        }
+    }
+    .btn-menu:active,
+    .btn-menu.is-pressed {
+        transform: scale(0.97);
     }
     .navbar-brand {
         margin: 0 auto;
@@ -182,18 +191,21 @@ if ('serviceWorker' in navigator) {
     .mobile-sidebar {
         position: fixed;
         top: 0;
-        right: -280px;
+        right: 0;
         left: auto;
-        width: 280px;
-        height: 100vh;
-        transform: none;
-        transition: right 0.3s ease;
-        z-index: 1040;
+        width: min(280px, 86vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        transform: translate3d(105%, 0, 0);
+        transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+        z-index: 1100;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        visibility: hidden;
     }
     .mobile-sidebar.show {
-        right: 0;
-        transform: none;
+        transform: translate3d(0, 0, 0);
+        visibility: visible;
     }
     .mobile-sidebar .sidebar-header {
         padding: 20px 16px;
@@ -211,7 +223,7 @@ if ('serviceWorker' in navigator) {
         width: 100%;
         height: 100%;
         background: rgba(0,0,0,0.5);
-        z-index: 1000;
+        z-index: 1090;
         display: none;
     }
     .sidebar-backdrop.show {
@@ -240,7 +252,7 @@ if ('serviceWorker' in navigator) {
         <div class="container-fluid">
             <div class="d-flex justify-content-between align-items-center w-100">
 				<div class="col">             
-				   <button class="btn btn-menu" id="mobileMenuToggle">
+				   <button type="button" class="btn btn-menu" id="mobileMenuToggle" aria-label="منو" aria-controls="mobileSidebar" aria-expanded="false">
                     ☰
                 </button>
 				</div>

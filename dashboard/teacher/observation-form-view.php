@@ -2,6 +2,7 @@
 $title = 'Observation Form Details';
 require_once 'layout.php';
 require_once '../../includes/db.php';
+require_once '../../includes/observation-forms.php';
 require_role('teacher');
 
 $form_id = (int)($_GET['id'] ?? 0);
@@ -11,19 +12,20 @@ if (!$form_id) {
 }
 
 $teacher_id = $_SESSION['user_id'];
+observation_forms_ensure_schema($pdo);
 
 // Fetch form details
 $stmt = $pdo->prepare("
     SELECT 
-        of.*,
+        obs.*,
         c.title as class_title,
         t.title as term_title,
         u.full_name as teacher_full_name
-    FROM observation_forms of
-    JOIN classes c ON of.class_id = c.id
+    FROM observation_forms obs
+    JOIN classes c ON obs.class_id = c.id
     JOIN terms t ON c.term_id = t.id
-    JOIN users u ON of.teacher_id = u.id
-    WHERE of.id = ? AND of.teacher_id = ?
+    JOIN users u ON obs.teacher_id = u.id
+    WHERE obs.id = ? AND obs.teacher_id = ?
 ");
 $stmt->execute([$form_id, $teacher_id]);
 $form = $stmt->fetch();

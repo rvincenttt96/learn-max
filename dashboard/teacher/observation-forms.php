@@ -3,25 +3,28 @@ $title = 'Observation Forms';
 require_once 'layout.php';
 require_once '../../includes/jdate.php';
 require_once '../../includes/db.php';
+require_once '../../includes/observation-forms.php';
 require_role('teacher');
 
 $teacher_id = $_SESSION['user_id'];
+observation_forms_ensure_schema($pdo);
 
 // Fetch observation forms for this teacher's classes
+// Alias must not be `of` (reserved in MySQL 8+).
 $stmt = $pdo->prepare("
     SELECT 
-        of.id,
-        of.date,
-        of.class_level,
-        of.number_of_students,
-        of.observer_name,
+        obs.id,
+        obs.date,
+        obs.class_level,
+        obs.number_of_students,
+        obs.observer_name,
         c.title as class_title,
         t.title as term_title
-    FROM observation_forms of
-    JOIN classes c ON of.class_id = c.id
+    FROM observation_forms obs
+    JOIN classes c ON obs.class_id = c.id
     JOIN terms t ON c.term_id = t.id
-    WHERE of.teacher_id = ?
-    ORDER BY of.date DESC, of.created_at DESC
+    WHERE obs.teacher_id = ?
+    ORDER BY obs.date DESC, obs.created_at DESC
 ");
 $stmt->execute([$teacher_id]);
 $forms = $stmt->fetchAll();
