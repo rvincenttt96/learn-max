@@ -1,0 +1,26 @@
+---
+description: Always use the matching installed skill before doing project work
+alwaysApply: true
+---
+
+# Mandatory skill use
+
+For every user request in this repo, you MUST use the relevant skill when one exists.
+
+## Required workflow
+
+1. Before planning or editing, check `.cursor/skills/` (and `learnmax-skill-pack`) for skills that match the task.
+2. If one or more skills match, **Read** their `SKILL.md` with the Read tool and follow them. Do not skip this because you "already know" the topic.
+3. If several skills match, load the smallest useful set. Prefer the gate skills first when UI is involved:
+   - UI / CSS / layout / motion → `ghazal-ui`, then `antislop` / `emil-design-eng` / `animate` as needed
+   - Modern HTML/CSS/JS platform patterns → `modern-web-guidance`
+   - Persian / RTL product UI → `kashi-design` and/or `farsify`
+   - Unsure which skill → read `learnmax-skill-pack` first
+4. Say briefly which skill(s) you are following when you start the work.
+5. If no installed skill applies, continue normally. Do not invent a fake skill name.
+
+## Hard rules
+
+- Never do UI or visual work without reading `ghazal-ui` first.
+- Never ignore an clearly matching skill to save steps.
+- Skill instructions override vague personal defaults when they conflict, unless the user explicitly overrides them in the chat.
