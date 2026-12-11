@@ -7,7 +7,7 @@
 <?php if (!empty($wall) && !empty($wall['css'])): ?>
 <link href="<?= htmlspecialchars($wall['css']) ?>" rel="stylesheet">
 <?php endif; ?>
-<link href="/assets/css/supervisor/supervisor-ai.css?v=a6" rel="stylesheet">
+<link href="/assets/css/supervisor/supervisor-ai.css?v=a7" rel="stylesheet">
 <script src="/assets/js/liquid-glass.js?v=lg23"></script>
 <?php if (($current_page ?? '') !== 'ai-assistance.php'): ?>
 <?php
@@ -15,7 +15,7 @@ $sai_mode = 'dock';
 require __DIR__ . '/supervisor-ai-chat.php';
 ?>
 <?php endif; ?>
-<script src="/assets/js/supervisor-ai.js?v=a6"></script>
+<script src="/assets/js/supervisor-ai.js?v=a7"></script>
 <script src="/assets/js/mobile-nav.js?v=mn2"></script>
 </body>
 </html>
