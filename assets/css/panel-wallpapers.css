@@ -1,3 +1,6 @@
+/* Wallpaper disabled — flat panel theme */
+body::before{display:none!important;content:none!important;background:none!important}
+.lg-orbs{display:none!important}
 /* Personal wallpapers — Mohammad Akhavan (Arthur night horse) and Matin Mortezapour (Ezio) */
 
 html.lg-wall-akhavan,

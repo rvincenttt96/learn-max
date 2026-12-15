@@ -1,0 +1,353 @@
+/* Learn Max educational panel — flat black / light theme.
+   Loaded after liquid-glass. Tokens + motion: emil / ghazal-ui / mobile-native. */
+
+:root {
+    color-scheme: light dark;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+html[data-theme="light"] {
+    color-scheme: light;
+}
+
+/* ——— Dark: solid black, no wallpaper / orbs / stage gradients ——— */
+html[data-theme="dark"],
+html:not([data-theme]) {
+    --lg-bg: #000000;
+    --lg-bg-soft: #000000;
+    --lg-sidebar: rgba(10, 10, 12, 0.96);
+    --lg-glass: rgba(16, 16, 20, 0.94);
+    --lg-glass-strong: #101014;
+    --lg-input: #121216;
+    --lg-border: rgba(25, 56, 184, 0.34);
+    --lg-border-hot: rgba(81, 181, 178, 0.42);
+    --lg-text: #e8eef7;
+    --lg-muted: #94a3b8;
+    --lg-blue: #1938B8;
+    --lg-teal: #51B5B2;
+    --lg-deep: #152A8C;
+    --lg-glow: none;
+    --lg-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --dark-bg: #000000;
+    --darker-bg: #000000;
+    --card-bg: #101014;
+    --card-border: rgba(25, 56, 184, 0.34);
+    --text: #e8eef7;
+    --text-light: #7DD3D1;
+    --primary: #1938B8;
+    --primary-light: #5B8DEF;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.lg-app,
+html:not([data-theme]) body,
+html:not([data-theme]) body.lg-app {
+    background: #000000 !important;
+    background-image: none !important;
+    color: var(--lg-text) !important;
+}
+
+/* Kill photographic / decorative page chrome */
+.lg-orbs,
+.lg-grid-floor,
+body.lg-app::before,
+body.lg-supervisor-landscape::before,
+body.lg-moon-5011::before,
+body.lg-wall-akhavan::before,
+body.lg-wall-matin::before,
+html.lg-supervisor-landscape body::before {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    animation: none !important;
+}
+
+.main-content-wrapper,
+.main-content-wrapper.lg-stage,
+.dashboard-layout,
+.main-content,
+.teacher-main-content,
+.supervisor-main-content {
+    background: #000000 !important;
+    background-image: none !important;
+}
+
+html[data-theme="dark"] .main-content-wrapper,
+html[data-theme="dark"] .main-content-wrapper.lg-stage,
+html:not([data-theme]) .main-content-wrapper,
+html:not([data-theme]) .main-content-wrapper.lg-stage {
+    background: #000000 !important;
+    background-image: none !important;
+}
+
+/* ——— Light mode ——— */
+html[data-theme="light"] {
+    --lg-bg: #f5f5f7;
+    --lg-bg-soft: #f5f5f7;
+    --lg-sidebar: rgba(255, 255, 255, 0.92);
+    --lg-glass: #ffffff;
+    --lg-glass-strong: #ffffff;
+    --lg-input: #ffffff;
+    --lg-border: rgba(60, 60, 67, 0.14);
+    --lg-border-hot: rgba(25, 56, 184, 0.32);
+    --lg-text: #1d1d1f;
+    --lg-muted: #6e6e73;
+    --lg-blue: #1938B8;
+    --lg-teal: #51B5B2;
+    --lg-deep: #152A8C;
+    --lg-glow: none;
+    --lg-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    --dark-bg: #f5f5f7;
+    --darker-bg: #ffffff;
+    --card-bg: #ffffff;
+    --card-border: rgba(60, 60, 67, 0.14);
+    --text: #1d1d1f;
+    --text-light: #1938B8;
+    --primary: #1938B8;
+    --primary-light: #5B8DEF;
+}
+
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] body.lg-app {
+    background: #f5f5f7 !important;
+    background-image: none !important;
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .main-content-wrapper,
+html[data-theme="light"] .main-content-wrapper.lg-stage,
+html[data-theme="light"] .dashboard-layout,
+html[data-theme="light"] .main-content,
+html[data-theme="light"] .teacher-main-content,
+html[data-theme="light"] .supervisor-main-content {
+    background: #f5f5f7 !important;
+    background-image: none !important;
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] .mobile-sidebar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-color: rgba(60, 60, 67, 0.12) !important;
+    box-shadow: -6px 0 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .mobile-navbar {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom: 1px solid rgba(60, 60, 67, 0.12) !important;
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .mobile-navbar .col,
+html[data-theme="light"] .mobile-navbar [style*="color:#fff"],
+html[data-theme="light"] .mobile-navbar [style*="color: #fff"] {
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .sidebar-header,
+html[data-theme="light"] .mobile-sidebar .sidebar-header,
+html[data-theme="light"] .sidebar-header .text-white,
+html[data-theme="light"] .mobile-sidebar .sidebar-header .text-white,
+html[data-theme="light"] .sidebar-header .fw-bold,
+html[data-theme="light"] .mobile-sidebar .sidebar-header .fw-bold {
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .sidebar-header small,
+html[data-theme="light"] .mobile-sidebar .sidebar-header small {
+    color: #6e6e73 !important;
+}
+
+html[data-theme="light"] .sidebar-nav .nav-item,
+html[data-theme="light"] .mobile-sidebar .nav-item,
+html[data-theme="light"] .sidebar .nav-item {
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .sidebar-nav .nav-item.active,
+html[data-theme="light"] .mobile-sidebar .nav-item.active,
+html[data-theme="light"] .sidebar .nav-item.active {
+    background: linear-gradient(90deg, rgba(25, 56, 184, 0.12), rgba(81, 181, 178, 0.1)) !important;
+    color: #1938B8 !important;
+}
+
+html[data-theme="light"] .card,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .dashboard-header,
+html[data-theme="light"] .eas-card,
+html[data-theme="light"] .plc-card,
+html[data-theme="light"] .si-card,
+html[data-theme="light"] .tp-card,
+html[data-theme="light"] .tp-session,
+html[data-theme="light"] .classes-card,
+html[data-theme="light"] .term-management-card,
+html[data-theme="light"] .term-dates-card,
+html[data-theme="light"] .edu-cal-card,
+html[data-theme="light"] .supervisor-class-card,
+html[data-theme="light"] .session-class-card,
+html[data-theme="light"] .observation-class-card,
+html[data-theme="light"] .user-management-card,
+html[data-theme="light"] .modal-content,
+html[data-theme="light"] .table,
+html[data-theme="light"] .list-group-item,
+html[data-theme="light"] .form-control,
+html[data-theme="light"] .form-select,
+html[data-theme="light"] select.form-control,
+html[data-theme="light"] textarea.form-control,
+html[data-theme="light"] input.form-control {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1d1d1f !important;
+    border-color: rgba(60, 60, 67, 0.14) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .form-control::placeholder,
+html[data-theme="light"] textarea::placeholder {
+    color: rgba(29, 29, 31, 0.45) !important;
+}
+
+html[data-theme="light"] .table,
+html[data-theme="light"] .table > :not(caption) > * > * {
+    color: #1d1d1f !important;
+    border-color: rgba(60, 60, 67, 0.12) !important;
+}
+
+html[data-theme="light"] .text-white,
+html[data-theme="light"] .text-light,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] h5,
+html[data-theme="light"] h6,
+html[data-theme="light"] .card-title,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .dashboard-card *,
+html[data-theme="light"] .dashboard-card h3,
+html[data-theme="light"] .dashboard-card h4,
+html[data-theme="light"] .dashboard-card p,
+html[data-theme="light"] .dashboard-card span,
+html[data-theme="light"] .dashboard-card a,
+html[data-theme="light"] .card,
+html[data-theme="light"] .card *:not(.btn):not(.badge):not(svg):not(path),
+html[data-theme="light"] label {
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .dashboard-card .card-icon,
+html[data-theme="light"] .dashboard-card i,
+html[data-theme="light"] .dashboard-card svg {
+    color: #1938B8 !important;
+    filter: none !important;
+}
+
+html[data-theme="light"] .text-muted,
+html[data-theme="light"] .small,
+html[data-theme="light"] small {
+    color: #6e6e73 !important;
+}
+
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .btn-danger,
+html[data-theme="light"] button.btn-primary {
+    background: linear-gradient(90deg, #1938B8, #51B5B2) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+}
+
+html[data-theme="light"] .btn-outline-light,
+html[data-theme="light"] .btn-outline-secondary {
+    color: #1d1d1f !important;
+    border-color: rgba(60, 60, 67, 0.22) !important;
+}
+
+html[data-theme="light"] hr {
+    border-color: rgba(60, 60, 67, 0.14) !important;
+    opacity: 1;
+}
+
+html[data-theme="light"] .sidebar-backdrop {
+    background: rgba(15, 23, 42, 0.35) !important;
+}
+
+/* Soft tile washes for light dashboards */
+html[data-theme="light"] .bg-class,
+html[data-theme="light"] .bg-quiz,
+html[data-theme="light"] .bg-quizbuilder,
+html[data-theme="light"] .bg-quizbooks,
+html[data-theme="light"] .bg-attendance,
+html[data-theme="light"] .bg-homework,
+html[data-theme="light"] .bg-assignment,
+html[data-theme="light"] .bg-session,
+html[data-theme="light"] .bg-termplan,
+html[data-theme="light"] .bg-held,
+html[data-theme="light"] .bg-profile,
+html[data-theme="light"] .bg-bookstore,
+html[data-theme="light"] .bg-tuition,
+html[data-theme="light"] .bg-psych {
+    background: linear-gradient(120deg, rgba(25, 56, 184, 0.08), rgba(81, 181, 178, 0.1)) !important;
+}
+
+/* ——— Theme toggle ——— */
+.lm-theme-toggle {
+    width: 100%;
+    text-align: right;
+    cursor: pointer;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 140ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+
+.lm-theme-toggle:active {
+    transform: scale(0.97);
+}
+
+.lm-theme-toggle .lm-theme-icon-sun,
+html[data-theme="light"] .lm-theme-toggle .lm-theme-icon-moon {
+    display: none;
+}
+
+html[data-theme="light"] .lm-theme-toggle .lm-theme-icon-sun,
+html:not([data-theme="light"]) .lm-theme-toggle .lm-theme-icon-moon {
+    display: inline-block;
+}
+
+.lm-theme-label-to-dark {
+    display: none;
+}
+
+html[data-theme="light"] .lm-theme-label-to-light {
+    display: none;
+}
+
+html[data-theme="light"] .lm-theme-label-to-dark {
+    display: inline;
+}
+
+html[data-theme="dark"] .lm-theme-label-to-dark,
+html:not([data-theme="light"]) .lm-theme-label-to-dark {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lm-theme-toggle {
+        transition: none !important;
+    }
+}

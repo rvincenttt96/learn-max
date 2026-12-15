@@ -7,12 +7,12 @@
     font-display: swap;
 }
 :root {
-    --lg-bg: #08080C;
-    --lg-bg-soft: #0A0A0E;
-    --lg-sidebar: rgba(11, 11, 16, 0.9);
-    --lg-glass: rgba(14, 14, 22, 0.72);
-    --lg-glass-strong: rgba(15, 15, 24, 0.94);
-    --lg-input: #12121C;
+    --lg-bg: #000000;
+    --lg-bg-soft: #000000;
+    --lg-sidebar: rgba(10, 10, 12, 0.96);
+    --lg-glass: rgba(16, 16, 20, 0.94);
+    --lg-glass-strong: #101014;
+    --lg-input: #121216;
     --lg-border: rgba(25, 56, 184, 0.32);
     --lg-border-hot: rgba(81, 181, 178, 0.42);
     --lg-text: #e2e8f0;
@@ -22,20 +22,27 @@
     --lg-deep: #152A8C;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-    --lg-glow: 0 0 22px rgba(25, 56, 184, 0.35);
-    --lg-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-    --dark-bg: #08080C;
-    --darker-bg: #08080C;
-    --card-bg: rgba(14, 14, 22, 0.72);
+    --lg-glow: none;
+    --lg-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --dark-bg: #000000;
+    --darker-bg: #000000;
+    --card-bg: #101014;
     --card-border: rgba(25, 56, 184, 0.32);
     --text: #e2e8f0;
     --text-light: #7DD3D1;
     --primary: #1938B8;
     --primary-light: #5B8DEF;
+    color-scheme: light dark;
 }
 
 html {
+    color-scheme: light dark;
+}
+html[data-theme="dark"] {
     color-scheme: dark;
+}
+html[data-theme="light"] {
+    color-scheme: light;
 }
 
 html,
@@ -57,8 +64,9 @@ body.lg-app {
     position: relative;
 }
 
-/* Floating red orbs */
+/* Decorative orbs removed — flat panel chrome (see panel-theme.css) */
 .lg-orbs {
+    display: none !important;
     position: fixed;
     inset: 0;
     pointer-events: none;
@@ -106,22 +114,13 @@ body.lg-app {
 }
 
 .main-content-wrapper {
-    background: rgba(8, 8, 12, 0.72) !important;
+    background: var(--lg-bg, #000000) !important;
     background-image: none !important;
     position: relative;
 }
 .main-content-wrapper.lg-stage {
-    background:
-        radial-gradient(ellipse 90% 58% at 50% 118%, rgba(56, 189, 248, 0.16), transparent 58%),
-        radial-gradient(ellipse 52% 42% at 90% -8%, rgba(167, 139, 250, 0.18), transparent 54%),
-        radial-gradient(ellipse 46% 36% at 6% 0%, rgba(251, 191, 36, 0.12), transparent 52%),
-        radial-gradient(ellipse 40% 30% at 70% 40%, rgba(244, 63, 94, 0.08), transparent 60%),
-        rgba(8, 8, 12, 0.18) !important;
-    background-image:
-        radial-gradient(ellipse 90% 58% at 50% 118%, rgba(56, 189, 248, 0.16), transparent 58%),
-        radial-gradient(ellipse 52% 42% at 90% -8%, rgba(167, 139, 250, 0.18), transparent 54%),
-        radial-gradient(ellipse 46% 36% at 6% 0%, rgba(251, 191, 36, 0.12), transparent 52%),
-        radial-gradient(ellipse 40% 30% at 70% 40%, rgba(244, 63, 94, 0.08), transparent 60%) !important;
+    background: var(--lg-bg, #000000) !important;
+    background-image: none !important;
 }
 
 .main-content {

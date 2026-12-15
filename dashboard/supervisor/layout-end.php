@@ -2,13 +2,11 @@
         </div> <!-- .main-content-wrapper -->
     </div> <!-- .dashboard-layout -->
 
-<link href="/assets/css/liquid-glass.css?v=lg30" rel="stylesheet">
-<link href="/assets/css/supervisor/supervisor-landscape.css?v=s3" rel="stylesheet">
-<?php if (!empty($wall) && !empty($wall['css'])): ?>
-<link href="<?= htmlspecialchars($wall['css']) ?>" rel="stylesheet">
-<?php endif; ?>
+<link href="/assets/css/liquid-glass.css?v=lm-theme2" rel="stylesheet">
+<link href="/assets/css/panel-theme.css?v=lm-theme2" rel="stylesheet">
 <link href="/assets/css/supervisor/supervisor-ai.css?v=a7" rel="stylesheet">
-<script src="/assets/js/liquid-glass.js?v=lg23"></script>
+<script src="/assets/js/liquid-glass.js?v=lm-theme2"></script>
+<script src="/assets/js/panel-theme.js?v=lm-theme2"></script>
 <?php if (($current_page ?? '') !== 'ai-assistance.php'): ?>
 <?php
 $sai_mode = 'dock';
