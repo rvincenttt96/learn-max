@@ -378,49 +378,51 @@ html[data-theme="light"] .sidebar-backdrop {
     background: rgba(15, 23, 42, 0.4) !important;
 }
 
-/* Clear pastel tiles — readable titles + icons */
-html[data-theme="light"] .dashboard-card.bg-class,
-html[data-theme="light"] .bg-class { background: #e8eefc !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-quiz,
-html[data-theme="light"] .bg-quiz { background: #fde8ea !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-quizbuilder,
-html[data-theme="light"] .bg-quizbuilder { background: #e6f7f5 !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-quizbooks,
-html[data-theme="light"] .bg-quizbooks { background: #ebe9fe !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-attendance,
-html[data-theme="light"] .bg-attendance { background: #e7f8ef !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-homework,
-html[data-theme="light"] .bg-homework { background: #fff4e5 !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-assignment,
-html[data-theme="light"] .bg-assignment { background: #e8f3ff !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-session,
-html[data-theme="light"] .bg-session { background: #fdecef !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-termplan,
-html[data-theme="light"] .bg-termplan { background: #e5f8fb !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-held,
-html[data-theme="light"] .bg-held { background: #f3e8ff !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-profile,
-html[data-theme="light"] .bg-profile { background: #eef1f6 !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-bookstore,
-html[data-theme="light"] .bg-bookstore { background: #fff7e8 !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-tuition,
-html[data-theme="light"] .bg-tuition { background: #eef6ff !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-psych,
+/* Light tiles: one uniform white card — no red/blue/yellow washes */
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .dashboard-card[class*="bg-"],
+html[data-theme="light"] [class*="bg-class"],
+html[data-theme="light"] [class*="bg-quiz"],
+html[data-theme="light"] [class*="bg-attendance"],
+html[data-theme="light"] [class*="bg-homework"],
+html[data-theme="light"] [class*="bg-assignment"],
+html[data-theme="light"] [class*="bg-session"],
+html[data-theme="light"] [class*="bg-termplan"],
+html[data-theme="light"] [class*="bg-held"],
+html[data-theme="light"] [class*="bg-profile"],
+html[data-theme="light"] [class*="bg-bookstore"],
+html[data-theme="light"] [class*="bg-tuition"],
+html[data-theme="light"] [class*="bg-psych"],
+html[data-theme="light"] [class*="bg-announcement"],
+html[data-theme="light"] [class*="bg-error"],
+html[data-theme="light"] [class*="bg-remark"],
+html[data-theme="light"] [class*="bg-message"],
+html[data-theme="light"] [class*="bg-observation"],
+html[data-theme="light"] [class*="bg-quizbuilder"],
+html[data-theme="light"] [class*="bg-quizbooks"],
+html[data-theme="light"] .student-main-content .bg-psych,
+html[data-theme="light"] .bg-class,
+html[data-theme="light"] .bg-quiz,
+html[data-theme="light"] .bg-quizbuilder,
+html[data-theme="light"] .bg-quizbooks,
+html[data-theme="light"] .bg-attendance,
+html[data-theme="light"] .bg-homework,
+html[data-theme="light"] .bg-assignment,
+html[data-theme="light"] .bg-session,
+html[data-theme="light"] .bg-termplan,
+html[data-theme="light"] .bg-held,
+html[data-theme="light"] .bg-profile,
+html[data-theme="light"] .bg-bookstore,
+html[data-theme="light"] .bg-tuition,
 html[data-theme="light"] .bg-psych,
-html[data-theme="light"] .student-main-content .bg-psych {
-    background: #f3e8ff !important;
+html[data-theme="light"] .bg-announcement,
+html[data-theme="light"] .bg-error,
+html[data-theme="light"] .bg-remark,
+html[data-theme="light"] .bg-message,
+html[data-theme="light"] .bg-observation {
+    background: #ffffff !important;
     background-image: none !important;
 }
-html[data-theme="light"] .dashboard-card.bg-announcement,
-html[data-theme="light"] .bg-announcement { background: #e8f7ff !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-error,
-html[data-theme="light"] .bg-error { background: #ffe8ea !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-remark,
-html[data-theme="light"] .bg-remark { background: #fff0e8 !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-message,
-html[data-theme="light"] .bg-message { background: #eaf4ff !important; background-image: none !important; }
-html[data-theme="light"] .dashboard-card.bg-observation,
-html[data-theme="light"] .bg-observation { background: #fdeef2 !important; background-image: none !important; }
 
 /* ——— Theme toggle (stable size) ——— */
 .lm-theme-toggle {
