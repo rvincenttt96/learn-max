@@ -60,9 +60,9 @@ if (isset($lg_nav_aliases[$current_page])) {
     <link rel="apple-touch-icon" href="../../assets/icons/favicon-32x32.png">
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="../../assets/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link href="../../assets/css/dashboard-style.css?v=lm-theme7" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lm-theme7" rel="stylesheet">
-    <link href="/assets/css/panel-theme.css?v=lm-theme7" rel="stylesheet">
+    <link href="../../assets/css/dashboard-style.css?v=lm-theme8" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-theme8" rel="stylesheet">
+    <link href="/assets/css/panel-theme.css?v=lm-theme8" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icons/android-chrome-192x192.png">
 <script>

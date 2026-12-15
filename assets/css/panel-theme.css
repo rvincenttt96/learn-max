@@ -466,10 +466,12 @@ button.nav-item.lm-theme-toggle:active {
     transform: scale(0.97);
 }
 
+/* Resting chrome only — no hover/focus wash that makes the control look “selected” */
 html[data-theme="light"] button.nav-item.lm-theme-toggle,
 html[data-theme="light"] button.nav-item.lm-theme-toggle:hover,
 html[data-theme="light"] button.nav-item.lm-theme-toggle:focus,
 html[data-theme="light"] button.nav-item.lm-theme-toggle:focus-visible,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:active,
 html[data-theme="light"] button.nav-item.lm-theme-toggle[aria-pressed="true"],
 html[data-theme="light"] button.nav-item.lm-theme-toggle[aria-pressed="false"] {
     color: #1d1d1f !important;
@@ -479,16 +481,11 @@ html[data-theme="light"] button.nav-item.lm-theme-toggle[aria-pressed="false"] {
     box-shadow: none !important;
 }
 
-html[data-theme="light"] button.nav-item.lm-theme-toggle:hover {
-    color: #1938B8 !important;
-    background: #e4e8f5 !important;
-    border-color: rgba(25, 56, 184, 0.28) !important;
-}
-
 html:not([data-theme="light"]) button.nav-item.lm-theme-toggle,
 html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:hover,
 html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:focus,
 html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:focus-visible,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:active,
 html:not([data-theme="light"]) button.nav-item.lm-theme-toggle[aria-pressed="true"],
 html:not([data-theme="light"]) button.nav-item.lm-theme-toggle[aria-pressed="false"] {
     color: #cbd5e1 !important;
@@ -498,10 +495,13 @@ html:not([data-theme="light"]) button.nav-item.lm-theme-toggle[aria-pressed="fal
     box-shadow: none !important;
 }
 
-html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:hover {
-    color: #fff !important;
-    background: rgba(25, 56, 184, 0.28) !important;
-    border-color: rgba(81, 181, 178, 0.28) !important;
+html[data-theme="light"] button.nav-item.lm-theme-toggle::before,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle::before,
+html[data-theme="light"] button.nav-item.lm-theme-toggle::after,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
 }
 
 .lm-theme-toggle .nav-icon {
