@@ -424,27 +424,84 @@ html[data-theme="light"] .bg-observation {
     background-image: none !important;
 }
 
-/* ——— Theme toggle (stable size) ——— */
+/* ——— Theme toggle: identical to sibling nav items, zero size jump ——— */
+button.nav-item.lm-theme-toggle,
 .lm-theme-toggle {
-    width: 100%;
+    width: calc(100% - 20px) !important;
+    max-width: calc(100% - 20px) !important;
+    align-self: stretch;
+    box-sizing: border-box;
+    margin: 4px 10px !important;
+    padding: 10px 14px !important;
     display: flex !important;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    text-align: right;
+    align-items: center !important;
+    gap: 12px !important;
+    text-align: inherit;
     cursor: pointer;
     appearance: none;
-    border: 0;
+    -webkit-appearance: none;
+    border-radius: 16px !important;
     font: inherit;
+    font-weight: 500;
+    line-height: inherit;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
-    transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms var(--ease-out);
+    outline: none !important;
+    box-shadow: none !important;
+    transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
 }
 
-.lm-theme-toggle:active {
+/* Never look “selected” / primary-blue like an active route */
+button.nav-item.lm-theme-toggle:hover,
+button.nav-item.lm-theme-toggle:focus,
+button.nav-item.lm-theme-toggle:focus-visible,
+button.nav-item.lm-theme-toggle[aria-pressed="true"],
+button.nav-item.lm-theme-toggle[aria-pressed="false"] {
+    transform: none;
+}
+
+button.nav-item.lm-theme-toggle:active {
     transform: scale(0.97);
+}
+
+html[data-theme="light"] button.nav-item.lm-theme-toggle,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:hover,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:focus,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:focus-visible,
+html[data-theme="light"] button.nav-item.lm-theme-toggle[aria-pressed="true"],
+html[data-theme="light"] button.nav-item.lm-theme-toggle[aria-pressed="false"] {
+    color: #1d1d1f !important;
+    background: #eef0f4 !important;
+    background-image: none !important;
+    border: 1px solid rgba(60, 60, 67, 0.14) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] button.nav-item.lm-theme-toggle:hover {
+    color: #1938B8 !important;
+    background: #e4e8f5 !important;
+    border-color: rgba(25, 56, 184, 0.28) !important;
+}
+
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:hover,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:focus,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:focus-visible,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle[aria-pressed="true"],
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle[aria-pressed="false"] {
+    color: #cbd5e1 !important;
+    background: rgba(18, 18, 28, 0.28) !important;
+    background-image: none !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}
+
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:hover {
+    color: #fff !important;
+    background: rgba(25, 56, 184, 0.28) !important;
+    border-color: rgba(81, 181, 178, 0.28) !important;
 }
 
 .lm-theme-toggle .nav-icon {
@@ -453,64 +510,57 @@ html[data-theme="light"] .bg-observation {
     min-width: 36px !important;
     flex: 0 0 36px !important;
     display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
-.lm-theme-toggle .nav-icon svg {
-    width: 18px !important;
-    height: 18px !important;
-    display: block;
-    flex: none;
-}
-
+.lm-theme-icons,
 .lm-theme-labels {
     display: inline-grid;
     align-items: center;
-    justify-items: start;
-    min-width: 6.5rem;
+    justify-items: center;
 }
 
+.lm-theme-labels {
+    justify-items: start;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lm-theme-icons > svg,
 .lm-theme-labels > span {
     grid-area: 1 / 1;
     white-space: nowrap;
 }
 
-.lm-theme-toggle .lm-theme-icon-sun,
-html[data-theme="light"] .lm-theme-toggle .lm-theme-icon-moon {
-    visibility: hidden;
-    position: absolute;
-    width: 0 !important;
-    height: 0 !important;
-    overflow: hidden;
-}
-
-html[data-theme="light"] .lm-theme-toggle .lm-theme-icon-sun,
-html:not([data-theme="light"]) .lm-theme-toggle .lm-theme-icon-moon {
-    visibility: visible;
-    position: static;
+.lm-theme-icons > svg {
     width: 18px !important;
     height: 18px !important;
+    display: block;
 }
 
+/* Action-matched icons: light → moon + «تاریک», dark → sun + «روشن» */
+.lm-theme-icon-sun,
 .lm-theme-label-to-dark {
     visibility: hidden;
 }
 
+html[data-theme="light"] .lm-theme-icon-sun,
 html[data-theme="light"] .lm-theme-label-to-light {
     visibility: hidden;
 }
 
+html[data-theme="light"] .lm-theme-icon-moon,
 html[data-theme="light"] .lm-theme-label-to-dark {
     visibility: visible;
 }
 
-html[data-theme="dark"] .lm-theme-label-to-dark,
+html:not([data-theme="light"]) .lm-theme-icon-moon,
 html:not([data-theme="light"]) .lm-theme-label-to-dark {
     visibility: hidden;
 }
 
-html[data-theme="dark"] .lm-theme-label-to-light,
+html:not([data-theme="light"]) .lm-theme-icon-sun,
 html:not([data-theme="light"]) .lm-theme-label-to-light {
     visibility: visible;
 }
