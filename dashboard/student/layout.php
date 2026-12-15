@@ -60,9 +60,9 @@ if (isset($lg_nav_aliases[$current_page])) {
     <link rel="apple-touch-icon" href="../../assets/icons/favicon-32x32.png">
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="../../assets/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link href="../../assets/css/dashboard-style.css?v=lm-theme4" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lm-theme4" rel="stylesheet">
-    <link href="/assets/css/panel-theme.css?v=lm-theme4" rel="stylesheet">
+    <link href="../../assets/css/dashboard-style.css?v=lm-theme5" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-theme5" rel="stylesheet">
+    <link href="/assets/css/panel-theme.css?v=lm-theme5" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icons/android-chrome-192x192.png">
 <script>
@@ -317,10 +317,14 @@ if ('serviceWorker' in navigator) {
 		</span> Report Card
     </a>
     <a href="tuition.php" class="nav-item <?= $current_page == 'tuition.php' ? 'active' : '' ?>">
-        <span class="nav-icon">💳</span> ثبت‌نام و شهریه
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M64 192C64 156.7 92.7 128 128 128L512 128C547.3 128 576 156.7 576 192L576 224L64 224L64 192z"/><path fill="currentColor" d="M64 256L576 256L576 448C576 483.3 547.3 512 512 512L128 512C92.7 512 64 483.3 64 448L64 256zM128 128C92.7 128 64 156.7 64 192L64 224L576 224L576 192C576 156.7 547.3 128 512 128L128 128zM160 352C160 343.2 167.2 336 176 336L272 336C280.8 336 288 343.2 288 352C288 360.8 280.8 368 272 368L176 368C167.2 368 160 360.8 160 352z"/></svg>
+		</span> ثبت‌نام و شهریه
     </a>
     <a href="announcements.php" class="nav-item <?= $current_page == 'announcements.php' ? 'active' : '' ?>">
-        <span class="nav-icon">📣</span> اطلاعیه‌ها
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M576 160C576 142.3 561.7 128 544 128L480 128C462.3 128 448 142.3 448 160L448 480C448 497.7 462.3 512 480 512L544 512C561.7 512 576 497.7 576 480L576 160z"/><path fill="currentColor" d="M96 224C78.3 224 64 238.3 64 256L64 384C64 401.7 78.3 416 96 416L128 416L128 480C128 497.7 142.3 512 160 512C177.7 512 192 497.7 192 480L192 416L224 416L416 512L416 128L224 224L96 224zM448 160C448 142.3 462.3 128 480 128L544 128C561.7 128 576 142.3 576 160L576 480C576 497.7 561.7 512 544 512L480 512C462.3 512 448 497.7 448 480L448 160z"/></svg>
+		</span> اطلاعیه‌ها
     </a>
     <a href="bookstore.php" class="nav-item <?= $current_page == 'bookstore.php' ? 'active' : '' ?>">
         <span class="nav-icon">
@@ -405,10 +409,14 @@ if ('serviceWorker' in navigator) {
 		</span> Report Card
     </a>
     <a href="tuition.php" class="nav-item <?= $current_page == 'tuition.php' ? 'active' : '' ?>">
-        <span class="nav-icon">💳</span> ثبت‌نام و شهریه
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M64 192C64 156.7 92.7 128 128 128L512 128C547.3 128 576 156.7 576 192L576 224L64 224L64 192z"/><path fill="currentColor" d="M64 256L576 256L576 448C576 483.3 547.3 512 512 512L128 512C92.7 512 64 483.3 64 448L64 256zM128 128C92.7 128 64 156.7 64 192L64 224L576 224L576 192C576 156.7 547.3 128 512 128L128 128zM160 352C160 343.2 167.2 336 176 336L272 336C280.8 336 288 343.2 288 352C288 360.8 280.8 368 272 368L176 368C167.2 368 160 360.8 160 352z"/></svg>
+		</span> ثبت‌نام و شهریه
     </a>
     <a href="announcements.php" class="nav-item <?= $current_page == 'announcements.php' ? 'active' : '' ?>">
-        <span class="nav-icon">📣</span> اطلاعیه‌ها
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M576 160C576 142.3 561.7 128 544 128L480 128C462.3 128 448 142.3 448 160L448 480C448 497.7 462.3 512 480 512L544 512C561.7 512 576 497.7 576 480L576 160z"/><path fill="currentColor" d="M96 224C78.3 224 64 238.3 64 256L64 384C64 401.7 78.3 416 96 416L128 416L128 480C128 497.7 142.3 512 160 512C177.7 512 192 497.7 192 480L192 416L224 416L416 512L416 128L224 224L96 224zM448 160C448 142.3 462.3 128 480 128L544 128C561.7 128 576 142.3 576 160L576 480C576 497.7 561.7 512 544 512L480 512C462.3 512 448 497.7 448 480L448 160z"/></svg>
+		</span> اطلاعیه‌ها
     </a>
     <a href="bookstore.php" class="nav-item <?= $current_page == 'bookstore.php' ? 'active' : '' ?>">
         <span class="nav-icon">
