@@ -430,7 +430,16 @@ if ($action === 'send_sms') {
         ? implode(' + ', $breakdown_inline)
         : (string)($link['term_label'] ?: 'شهریه');
 
-    // Pattern Oe0yh2ExaG expects exact 4 variables: name (<=30), term (<=25), amount (<=25), code (<=20).
+    $pay_token = preg_replace('/[^a-zA-Z0-9]/', '', (string)($link['token'] ?? ''));
+    if ($pay_token === '' || $pay_token === '0') {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'توکن لینک پرداخت نامعتبر است؛ پیامک ارسال نشد.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $pay_url = 'edu.learnmaxacademy.ir/pay.php?c=' . $pay_token;
+
+    // Faraz top-level payload already uses `code` for the pattern id — never put the
+    // pay token in attributes.key "code" (it arrives in SMS as 0 / empty).
     $term_var = (is_array($items_dec) && count($items_dec) > 1)
         ? ('تجمیعی ' . count($items_dec) . ' ترم')
         : (string)($link['term_label'] ?: 'شهریه');
@@ -438,31 +447,40 @@ if ($action === 'send_sms') {
         'name' => mb_substr((string)$link['student_name'], 0, 30, 'UTF-8'),
         'term' => mb_substr($term_var, 0, 25, 'UTF-8'),
         'amount' => mb_substr(number_format((int)$link['amount_toman']), 0, 25, 'UTF-8'),
-        'code' => mb_substr((string)$link['token'], 0, 20, 'UTF-8'),
+        'token' => mb_substr($pay_token, 0, 20, 'UTF-8'),
     ];
-    $log_text = 'لینک پرداخت شهریه (' . $details_var . ') — ' . number_format((int)$link['amount_toman']) . ' تومان | مهلت: ' . $ttl_label . ' | edu.learnmaxacademy.ir/pay.php?c=' . $link['token'];
+    $log_text = 'لینک پرداخت شهریه (' . $details_var . ') — ' . number_format((int)$link['amount_toman']) . ' تومان | مهلت: ' . $ttl_label . ' | ' . $pay_url;
 
-    if ($pattern_code !== '' && function_exists('sendFarazSMS')) {
+    // Always embed the full URL in a simple SMS so the student never gets pay.php?c=0
+    // from a Faraz pattern placeholder clash. Pattern remains available only if it
+    // defines %token% (not %code%) and still verifies the rendered token.
+    if (!empty($breakdown_lines)) {
+        $text = $link['student_name'] . " عزیز\nلینک پرداخت تجمیعی شهریه آموزشگاه زبان لرن‌مکس به مبلغ کل " . number_format((int)$link['amount_toman']) . " تومان:\n"
+            . implode("\n", $breakdown_lines)
+            . "\n" . $pay_url
+            . "\nمهلت اعتبار لینک: " . $ttl_label;
+    } else {
+        $text = $link['student_name'] . " عزیز\nلینک پرداخت آنلاین شهریه آموزشگاه زبان لرن‌مکس (" . ($link['term_label'] ?: 'شهریه') . ") به مبلغ " . number_format((int)$link['amount_toman']) . " تومان:\n"
+            . $pay_url
+            . "\nمهلت اعتبار لینک: " . $ttl_label;
+    }
+
+    if (!function_exists('sms_send_once')) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'سرویس پیامک فعال نیست.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $send_type = 'simple';
+    $sms_res = sms_send_once($phone, $text);
+    $ok = !empty($sms_res['ok']);
+
+    // Optional: also try registered pattern if configured with %token% (never %code%).
+    if (!$ok && $pattern_code !== '' && function_exists('sendFarazSMS')) {
         $send_type = 'pattern';
         $sms_res = sendFarazSMS($phone, $pattern_code, $sms_vars);
         $api_status = is_array($sms_res['response'] ?? null) ? (string)($sms_res['response']['status'] ?? '') : '';
         $ok = ((int)($sms_res['http_code'] ?? 0) >= 200 && (int)($sms_res['http_code'] ?? 0) < 300 && ($api_status === '' || $api_status === 'success'));
-    } elseif (function_exists('sms_send_once')) {
-        $send_type = 'simple';
-        if (!empty($breakdown_lines)) {
-            $text = $link['student_name'] . " عزیز\nلینک پرداخت تجمیعی شهریه آموزشگاه زبان لرن‌مکس به مبلغ کل " . number_format((int)$link['amount_toman']) . " تومان:\n"
-                . implode("\n", $breakdown_lines)
-                . "\nedu.learnmaxacademy.ir/pay.php?c=" . $link['token']
-                . "\nمهلت اعتبار لینک: " . $ttl_label;
-        } else {
-            $text = $link['student_name'] . " عزیز\nلینک پرداخت آنلاین شهریه آموزشگاه زبان لرن‌مکس (" . ($link['term_label'] ?: 'شهریه') . ") به مبلغ " . number_format((int)$link['amount_toman']) . " تومان:\nedu.learnmaxacademy.ir/pay.php?c=" . $link['token'] . "\nمهلت اعتبار لینک: " . $ttl_label;
-        }
-        $sms_res = sms_send_once($phone, $text);
-        $ok = !empty($sms_res['ok']);
-    } else {
-        http_response_code(500);
-        echo json_encode(['ok' => false, 'error' => 'سرویس پیامک فعال نیست.'], JSON_UNESCAPED_UNICODE);
-        exit;
     }
 
     // Record immediately in sms_manual_logs so Supervisor SMS Center displays it in real time
@@ -500,7 +518,8 @@ if ($action === 'send_sms') {
         echo json_encode([
             'ok' => true,
             'phone' => $phone,
-            'mode' => $pattern_code !== '' ? 'pattern' : 'simple',
+            'mode' => $send_type,
+            'url' => 'https://' . $pay_url,
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
