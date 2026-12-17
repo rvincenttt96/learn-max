@@ -521,7 +521,7 @@ function alocom_pick_service_id() {
     } catch (Exception $e) {
         alocom_log('pick service list: ' . $e->getMessage());
     }
-    throw new Exception('سرویس الوکام برای ساخت اتاق پیدا نشد.');
+    throw new Exception('سرویس الوکام برای ساخت اتاق پیدا نشد (احتمالاً پلن کلاس منقضی شده؛ در پنل الوکام تمدید کنید).');
 }
 
 function alocom_event_slug(array $class) {
