@@ -65,10 +65,13 @@ function alocom_token() {
     return $data['token'];
 }
 
-function alocom_request($method, $path, $body = null) {
+function alocom_panel_base() {
     $config = rollcall_config();
-    $base = rtrim($config['alocom']['base'] ?? 'https://pnlapi.alocom.co', '/');
-    $ch = curl_init($base . $path);
+    return rtrim((string)($config['alocom']['panel_base'] ?? 'https://panel.alocom.co'), '/');
+}
+
+function alocom_http_request($base, $method, $path, $body = null) {
+    $ch = curl_init(rtrim($base, '/') . $path);
     $headers = [
         'Accept: application/json',
         'Authorization: Bearer ' . alocom_token(),
@@ -113,6 +116,23 @@ function alocom_request($method, $path, $body = null) {
                     $msg .= ' (' . implode('; ', $bits) . ')';
                 }
             }
+            // Panel v2 validation shape: error_message: [{key, message}, ...]
+            if (!empty($data['error_message']) && is_array($data['error_message'])) {
+                $bits = [];
+                foreach ($data['error_message'] as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $key = (string)($row['key'] ?? '');
+                    $m = (string)($row['message'] ?? '');
+                    if ($key !== '' || $m !== '') {
+                        $bits[] = trim($key . ': ' . $m, ': ');
+                    }
+                }
+                if ($bits) {
+                    $msg .= ' (' . implode('; ', $bits) . ')';
+                }
+            }
         }
         if (function_exists('ghazal_error_report')) {
             ghazal_error_report(
@@ -137,6 +157,72 @@ function alocom_request($method, $path, $body = null) {
         throw new Exception('AloCom ' . $path . ': HTTP ' . $http . ' پاسخ نامعتبر');
     }
     return $data;
+}
+
+function alocom_request($method, $path, $body = null) {
+    $config = rollcall_config();
+    $base = rtrim($config['alocom']['base'] ?? 'https://pnlapi.alocom.co', '/');
+    return alocom_http_request($base, $method, $path, $body);
+}
+
+function alocom_panel_request($method, $path, $body = null) {
+    return alocom_http_request(alocom_panel_base(), $method, $path, $body);
+}
+
+/**
+ * Active purchased organizer service (panel v2), preferring educational/class plans.
+ */
+function alocom_active_organizer_service($prefer_type = 'educational') {
+    static $cached = null;
+    if (is_array($cached)) {
+        return $cached;
+    }
+    $res = alocom_panel_request('GET', '/api/v2/service/mine-services/');
+    $rows = $res['data']['results'] ?? $res['results'] ?? [];
+    if (!is_array($rows)) {
+        $rows = [];
+    }
+    $now = time();
+    $active = [];
+    foreach ($rows as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $rem = (int)($row['remaining_seconds'] ?? 0);
+        if ($rem <= 0) {
+            continue;
+        }
+        $started = strtotime((string)($row['started_at'] ?? ''));
+        if ($started && $started > ($now + 60)) {
+            // Purchased but not started yet (e.g. webinar reserved for a future day).
+            continue;
+        }
+        $svc = is_array($row['service'] ?? null) ? $row['service'] : [];
+        $active[] = [
+            'id' => (string)($row['id'] ?? ''),
+            'service_type' => (string)($svc['service_type'] ?? ''),
+            'name' => (string)($svc['name'] ?? ''),
+            'max_online_user' => (int)($svc['max_online_user'] ?? 0),
+            'expired_at' => (string)($row['expired_at'] ?? ''),
+            'remaining_seconds' => $rem,
+            'raw' => $row,
+        ];
+    }
+    if (!$active) {
+        throw new Exception('سرویس فعال الوکام برای ساخت اتاق پیدا نشد (پلن کلاس را در پنل الوکام چک کنید).');
+    }
+    $prefer_type = strtolower(trim((string)$prefer_type));
+    foreach ($active as $row) {
+        if ($prefer_type !== '' && strtolower($row['service_type']) === $prefer_type && $row['id'] !== '') {
+            return $cached = $row;
+        }
+    }
+    foreach ($active as $row) {
+        if ($row['id'] !== '') {
+            return $cached = $row;
+        }
+    }
+    throw new Exception('سرویس فعال الوکام برای ساخت اتاق پیدا نشد.');
 }
 
 function alocom_normalize_link($url) {
@@ -296,22 +382,113 @@ function alocom_names_similar($a, $b) {
     return false;
 }
 
+function alocom_normalize_panel_event(array $ev) {
+    $link = trim((string)($ev['alocom_link'] ?? ''));
+    $slug = trim((string)($ev['slug'] ?? ''));
+    if ($slug === '' && $link !== '') {
+        $slug = alocom_slug_from_link($link);
+    }
+    $numeric_id = 0;
+    if (!empty($ev['id']) && is_numeric($ev['id'])) {
+        $numeric_id = (int)$ev['id'];
+    }
+    return [
+        'id' => $numeric_id,
+        'uuid' => is_string($ev['id'] ?? null) ? (string)$ev['id'] : (string)($ev['uuid'] ?? ''),
+        'title' => (string)($ev['title'] ?? ''),
+        'slug' => $slug,
+        'alocom_link' => $link,
+        'agent_service_id' => (int)($ev['agent_service_id'] ?? 0),
+        'organizer_service_id' => (string)($ev['organizer_service_id'] ?? ''),
+        'status' => $ev['status'] ?? '',
+        'start_by_admin' => !empty($ev['start_by_admin']) ? 1 : 0,
+    ];
+}
+
 function alocom_list_events() {
-    $skip = 0;
     $all = [];
-    do {
-        $res = alocom_request('POST', '/api/v1/agents/events/index', [
-            'take' => 50,
-            'skip' => $skip,
-        ]);
-        $rows = $res['data'] ?? [];
-        if (!is_array($rows)) {
-            break;
-        }
-        $all = array_merge($all, $rows);
-        $count = count($rows);
-        $skip += 50;
-    } while ($count === 50 && $skip < 400);
+    $by_slug = [];
+
+    // Panel v2 is source of truth for rooms on the current purchased plan.
+    try {
+        $page = 1;
+        do {
+            $res = alocom_panel_request('GET', '/api/v2/event/events/?page=' . $page);
+            $rows = $res['data']['results'] ?? $res['results'] ?? [];
+            if (!is_array($rows) || !$rows) {
+                break;
+            }
+            foreach ($rows as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                $norm = alocom_normalize_panel_event($row);
+                $key = strtolower($norm['slug'] !== '' ? $norm['slug'] : $norm['uuid']);
+                if ($key === '') {
+                    $all[] = $norm;
+                    continue;
+                }
+                $by_slug[$key] = $norm;
+            }
+            $next = $res['data']['next'] ?? null;
+            $page++;
+        } while (!empty($next) && $page <= 20);
+    } catch (Exception $e) {
+        alocom_log('panel list events: ' . $e->getMessage());
+    }
+
+    // Legacy agents index still exposes numeric ids used by older add-user APIs.
+    try {
+        $skip = 0;
+        do {
+            $res = alocom_request('POST', '/api/v1/agents/events/index', [
+                'take' => 50,
+                'skip' => $skip,
+            ]);
+            $rows = $res['data'] ?? [];
+            if (!is_array($rows)) {
+                break;
+            }
+            foreach ($rows as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                $slug = strtolower(trim((string)($row['slug'] ?? '')));
+                if ($slug === '') {
+                    $slug = strtolower(alocom_slug_from_link(alocom_event_href($row)));
+                }
+                if ($slug !== '' && isset($by_slug[$slug])) {
+                    if (!empty($row['id']) && is_numeric($row['id'])) {
+                        $by_slug[$slug]['id'] = (int)$row['id'];
+                    }
+                    if (!empty($row['agent_service_id'])) {
+                        $by_slug[$slug]['agent_service_id'] = (int)$row['agent_service_id'];
+                    }
+                    if ($by_slug[$slug]['alocom_link'] === '') {
+                        $by_slug[$slug]['alocom_link'] = alocom_event_href($row);
+                    }
+                } else {
+                    $norm = alocom_normalize_panel_event([
+                        'id' => $row['id'] ?? 0,
+                        'title' => $row['title'] ?? '',
+                        'slug' => $row['slug'] ?? '',
+                        'alocom_link' => alocom_event_href($row),
+                        'agent_service_id' => $row['agent_service_id'] ?? 0,
+                    ]);
+                    $key = strtolower($norm['slug'] !== '' ? $norm['slug'] : ('id-' . $norm['id']));
+                    $by_slug[$key] = $norm;
+                }
+            }
+            $count = count($rows);
+            $skip += 50;
+        } while ($count === 50 && $skip < 400);
+    } catch (Exception $e) {
+        alocom_log('agents list events: ' . $e->getMessage());
+    }
+
+    if ($by_slug) {
+        return array_values($by_slug);
+    }
     return $all;
 }
 
@@ -502,6 +679,11 @@ function alocom_pick_service_id() {
     }
     try {
         foreach (alocom_list_events() as $ev) {
+            $from_row = (int)($ev['agent_service_id'] ?? 0);
+            if ($from_row > 1000) {
+                alocom_log('picked agent_service_id=' . $from_row . ' from listed event');
+                return $cached = $from_row;
+            }
             $eid = (int)($ev['id'] ?? 0);
             if ($eid <= 0) {
                 continue;
@@ -521,7 +703,14 @@ function alocom_pick_service_id() {
     } catch (Exception $e) {
         alocom_log('pick service list: ' . $e->getMessage());
     }
-    throw new Exception('سرویس الوکام برای ساخت اتاق پیدا نشد.');
+    // Room creation now uses panel v2 organizer_service_id; numeric id is optional.
+    try {
+        $org = alocom_active_organizer_service('educational');
+        alocom_log('active organizer service=' . $org['id'] . ' type=' . $org['service_type'] . ' name=' . $org['name']);
+        return $cached = 0;
+    } catch (Exception $e) {
+        throw new Exception('سرویس الوکام برای ساخت اتاق پیدا نشد: ' . $e->getMessage());
+    }
 }
 
 function alocom_event_slug(array $class) {
@@ -693,6 +882,82 @@ function alocom_match_event_by_link($class, array $events) {
 }
 
 function alocom_create_event($title, $slug, $service_id, array $users = []) {
+    $org = alocom_active_organizer_service('educational');
+    $payload = [
+        'organizer_service_id' => $org['id'],
+        'title' => $title,
+        'slug' => $slug,
+        'status' => 1,
+        'start_by_admin' => 0,
+        'duration' => 0,
+        'guest_access' => false,
+        'guest_count' => 0,
+    ];
+    try {
+        $res = alocom_panel_request('POST', '/api/v2/event/events/', $payload);
+        $node = is_array($res['data'] ?? null) ? $res['data'] : $res;
+        $link = trim((string)($node['alocom_link'] ?? ''));
+        $got_slug = trim((string)($node['slug'] ?? $slug));
+        $numeric_id = 0;
+        // Resolve legacy numeric id so older enroll/add-user helpers keep working.
+        try {
+            foreach (alocom_list_events() as $ev) {
+                if (!is_array($ev)) {
+                    continue;
+                }
+                $ev_slug = strtolower(trim((string)($ev['slug'] ?? '')));
+                if ($ev_slug !== '' && $ev_slug === strtolower($got_slug) && !empty($ev['id']) && is_numeric($ev['id'])) {
+                    $numeric_id = (int)$ev['id'];
+                    break;
+                }
+            }
+            if ($numeric_id <= 0) {
+                $legacy = alocom_request('POST', '/api/v1/agents/events/index', ['take' => 50, 'skip' => 0]);
+                foreach (($legacy['data'] ?? []) as $ev) {
+                    if (!is_array($ev)) {
+                        continue;
+                    }
+                    $ev_slug = strtolower(trim((string)($ev['slug'] ?? '')));
+                    if ($ev_slug === '' ) {
+                        $ev_slug = strtolower(alocom_slug_from_link(alocom_event_href($ev)));
+                    }
+                    if ($ev_slug === strtolower($got_slug) && !empty($ev['id']) && is_numeric($ev['id'])) {
+                        $numeric_id = (int)$ev['id'];
+                        if (!empty($ev['agent_service_id'])) {
+                            $service_id = (int)$ev['agent_service_id'];
+                        }
+                        break;
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            alocom_log('resolve numeric event id: ' . $e->getMessage());
+        }
+        alocom_log('created panel event slug=' . $got_slug . ' uuid=' . ($node['id'] ?? '') . ' numeric=' . $numeric_id . ' org_service=' . $org['id']);
+        return [
+            'id' => $numeric_id,
+            'uuid' => (string)($node['id'] ?? ''),
+            'title' => (string)($node['title'] ?? $title),
+            'slug' => $got_slug,
+            'alocom_link' => $link,
+            'event' => [
+                'id' => $numeric_id,
+                'uuid' => (string)($node['id'] ?? ''),
+                'title' => (string)($node['title'] ?? $title),
+                'slug' => $got_slug,
+                'alocom_link' => $link,
+                'agent_service_id' => (int)$service_id,
+                'organizer_service_id' => $org['id'],
+            ],
+        ];
+    } catch (Exception $e) {
+        alocom_log('create panel event: ' . $e->getMessage());
+        // Fall back to legacy agents create only if a numeric service id is known.
+        if ((int)$service_id <= 1000) {
+            throw $e;
+        }
+    }
+
     $payload = [
         'title' => $title,
         'slug' => $slug,

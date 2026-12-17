@@ -560,7 +560,12 @@ function placement_provision_online(PDO $pdo, array $saved) {
             alocom_log('placement ensure class=' . (int)($saved['id'] ?? 0) . ' ' . $e->getMessage());
         }
         $saved['alocom_ok'] = false;
-        $saved['alocom_warning'] = 'کلاس ذخیره شد ولی اتاق الوکام ساخته نشد. دوباره ذخیره کنید.';
+        $detail = trim((string)$e->getMessage());
+        if ($detail !== '') {
+            $saved['alocom_warning'] = 'کلاس ذخیره شد ولی اتاق الوکام ساخته نشد. ' . mb_substr($detail, 0, 200, 'UTF-8');
+        } else {
+            $saved['alocom_warning'] = 'کلاس ذخیره شد ولی اتاق الوکام ساخته نشد. دوباره ذخیره کنید.';
+        }
     }
     return $saved;
 }
