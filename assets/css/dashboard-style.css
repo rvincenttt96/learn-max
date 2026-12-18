@@ -7,9 +7,9 @@
 }
 /* دارک‌مود + شیشه‌ای با تم قرمز */
 :root {
-    --dark-bg: #08080C;
-    --darker-bg: #08080C;
-    --card-bg: rgba(14, 14, 22, 0.72);
+    --dark-bg: #000000;
+    --darker-bg: #000000;
+    --card-bg: #101014;
     --card-border: rgba(25, 56, 184, 0.32);
     --text: #e2e8f0;
     --text-light: #7DD3D1;
@@ -19,9 +19,10 @@
 
 body {
 	font-family: 'YekanBakhFaNum', Tahoma, Arial, sans-serif !important;
-    background: #08080C !important;
+    background: var(--dark-bg, #000000) !important;
+    background-image: none !important;
     color: var(--text) !important;
-    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 /* هدر داشبورد */

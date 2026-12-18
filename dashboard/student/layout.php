@@ -50,20 +50,21 @@ if (isset($lg_nav_aliases[$current_page])) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
+    <?php require __DIR__ . '/../../includes/panel-theme-boot.php'; ?>
 	<link rel="icon" type="image/png" href="../../assets/icons/favicon-32x32.png">
     <link rel="apple-touch-icon" href="../../assets/icons/favicon-32x32.png">
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="../../assets/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link href="../../assets/css/dashboard-style.css?v=<?= time() ?>" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lm-edu1" rel="stylesheet">
+    <link href="../../assets/css/dashboard-style.css?v=lm-theme8" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-theme8" rel="stylesheet">
+    <link href="/assets/css/panel-theme.css?v=lm-theme8" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icons/android-chrome-192x192.png">
-<meta name="theme-color" content="#08080C">
 <script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -242,14 +243,6 @@ if ('serviceWorker' in navigator) {
 </style>
 </head>
 <body class="lg-app">
-    <div class="lg-orbs" aria-hidden="true">
-        <span class="lg-orb lg-orb-a"></span>
-        <span class="lg-orb lg-orb-b"></span>
-        <span class="lg-orb lg-orb-c"></span>
-        <span class="lg-orb lg-orb-d"></span>
-        <span class="lg-orb lg-orb-e"></span>
-        <div class="lg-grid-floor"></div>
-    </div>
     <?php require_once __DIR__ . '/../../includes/welcome-overlay.php'; ?>
     <nav class="mobile-navbar d-lg-none">
         <div class="container-fluid">
@@ -259,8 +252,8 @@ if ('serviceWorker' in navigator) {
                     ☰
                 </button>
 				</div>
-				<div class="col text-center" style="font-size:13px; color:#fff;"><?= $title ?></div>
-				<div class="col "><img class="float-end" width="40" height="40" src="../../assets/icons/android-chrome-192x192.png">
+				<div class="col text-center lm-mobile-title" style="font-size:13px;"><?= $title ?></div>
+				<div class="col "><img class="float-end" width="40" height="40" src="../../assets/icons/android-chrome-192x192.png" alt="">
 				</div>
             </div>
         </div>
@@ -324,10 +317,14 @@ if ('serviceWorker' in navigator) {
 		</span> Report Card
     </a>
     <a href="tuition.php" class="nav-item <?= $current_page == 'tuition.php' ? 'active' : '' ?>">
-        <span class="nav-icon">💳</span> ثبت‌نام و شهریه
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M64 192C64 156.7 92.7 128 128 128L512 128C547.3 128 576 156.7 576 192L576 224L64 224L64 192z"/><path fill="currentColor" d="M64 256L576 256L576 448C576 483.3 547.3 512 512 512L128 512C92.7 512 64 483.3 64 448L64 256zM128 128C92.7 128 64 156.7 64 192L64 224L576 224L576 192C576 156.7 547.3 128 512 128L128 128zM160 352C160 343.2 167.2 336 176 336L272 336C280.8 336 288 343.2 288 352C288 360.8 280.8 368 272 368L176 368C167.2 368 160 360.8 160 352z"/></svg>
+		</span> ثبت‌نام و شهریه
     </a>
     <a href="announcements.php" class="nav-item <?= $current_page == 'announcements.php' ? 'active' : '' ?>">
-        <span class="nav-icon">📣</span> اطلاعیه‌ها
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M576 160C576 142.3 561.7 128 544 128L480 128C462.3 128 448 142.3 448 160L448 480C448 497.7 462.3 512 480 512L544 512C561.7 512 576 497.7 576 480L576 160z"/><path fill="currentColor" d="M96 224C78.3 224 64 238.3 64 256L64 384C64 401.7 78.3 416 96 416L128 416L128 480C128 497.7 142.3 512 160 512C177.7 512 192 497.7 192 480L192 416L224 416L416 512L416 128L224 224L96 224zM448 160C448 142.3 462.3 128 480 128L544 128C561.7 128 576 142.3 576 160L576 480C576 497.7 561.7 512 544 512L480 512C462.3 512 448 497.7 448 480L448 160z"/></svg>
+		</span> اطلاعیه‌ها
     </a>
     <a href="bookstore.php" class="nav-item <?= $current_page == 'bookstore.php' ? 'active' : '' ?>">
         <span class="nav-icon">
@@ -345,6 +342,7 @@ if ('serviceWorker' in navigator) {
 		</span> My Profile
     </a>
     <hr class="my-2 mx-3">
+    <?php require __DIR__ . '/../../includes/panel-theme-toggle.php'; ?>
     <a href="../../logout.php" class="nav-item">
         <span class="nav-icon">
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path opacity=".4" fill="currentColor" d="M259.3 320L384 444.7L384 368C384 359.2 391.2 352 400 352L528 352C536.8 352 544 344.8 544 336L544 304C544 295.2 536.8 288 528 288L400 288C391.2 288 384 280.8 384 272L384 195.3L259.3 320z"/><path fill="currentColor" d="M375 159L231 303C221.6 312.4 221.6 327.6 231 336.9L375 481C381.9 487.9 392.2 489.9 401.2 486.2C410.2 482.5 416 473.7 416 464L416 384L528 384C554.5 384 576 362.5 576 336L576 304C576 277.5 554.5 256 528 256L416 256L416 176C416 166.3 410.2 157.5 401.2 153.8C392.2 150.1 381.9 152.2 375 159zM384 444.7L259.3 320L384 195.3L384 272C384 280.8 391.2 288 400 288L528 288C536.8 288 544 295.2 544 304L544 336C544 344.8 536.8 352 528 352L400 352C391.2 352 384 359.2 384 368L384 444.7zM240 512L160 512C124.7 512 96 483.3 96 448L96 192C96 156.7 124.7 128 160 128L240 128C248.8 128 256 120.8 256 112C256 103.2 248.8 96 240 96L160 96C107 96 64 139 64 192L64 448C64 501 107 544 160 544L240 544C248.8 544 256 536.8 256 528C256 519.2 248.8 512 240 512z"/></svg>
@@ -411,10 +409,14 @@ if ('serviceWorker' in navigator) {
 		</span> Report Card
     </a>
     <a href="tuition.php" class="nav-item <?= $current_page == 'tuition.php' ? 'active' : '' ?>">
-        <span class="nav-icon">💳</span> ثبت‌نام و شهریه
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M64 192C64 156.7 92.7 128 128 128L512 128C547.3 128 576 156.7 576 192L576 224L64 224L64 192z"/><path fill="currentColor" d="M64 256L576 256L576 448C576 483.3 547.3 512 512 512L128 512C92.7 512 64 483.3 64 448L64 256zM128 128C92.7 128 64 156.7 64 192L64 224L576 224L576 192C576 156.7 547.3 128 512 128L128 128zM160 352C160 343.2 167.2 336 176 336L272 336C280.8 336 288 343.2 288 352C288 360.8 280.8 368 272 368L176 368C167.2 368 160 360.8 160 352z"/></svg>
+		</span> ثبت‌نام و شهریه
     </a>
     <a href="announcements.php" class="nav-item <?= $current_page == 'announcements.php' ? 'active' : '' ?>">
-        <span class="nav-icon">📣</span> اطلاعیه‌ها
+        <span class="nav-icon">
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><path opacity=".4" fill="currentColor" d="M576 160C576 142.3 561.7 128 544 128L480 128C462.3 128 448 142.3 448 160L448 480C448 497.7 462.3 512 480 512L544 512C561.7 512 576 497.7 576 480L576 160z"/><path fill="currentColor" d="M96 224C78.3 224 64 238.3 64 256L64 384C64 401.7 78.3 416 96 416L128 416L128 480C128 497.7 142.3 512 160 512C177.7 512 192 497.7 192 480L192 416L224 416L416 512L416 128L224 224L96 224zM448 160C448 142.3 462.3 128 480 128L544 128C561.7 128 576 142.3 576 160L576 480C576 497.7 561.7 512 544 512L480 512C462.3 512 448 497.7 448 480L448 160z"/></svg>
+		</span> اطلاعیه‌ها
     </a>
     <a href="bookstore.php" class="nav-item <?= $current_page == 'bookstore.php' ? 'active' : '' ?>">
         <span class="nav-icon">
@@ -432,6 +434,7 @@ if ('serviceWorker' in navigator) {
 		</span> My Profile
     </a>
     <hr class="my-2 mx-3">
+    <?php require __DIR__ . '/../../includes/panel-theme-toggle.php'; ?>
     <a href="../../logout.php" class="nav-item">
         <span class="nav-icon">
 		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path opacity=".4" fill="currentColor" d="M259.3 320L384 444.7L384 368C384 359.2 391.2 352 400 352L528 352C536.8 352 544 344.8 544 336L544 304C544 295.2 536.8 288 528 288L400 288C391.2 288 384 280.8 384 272L384 195.3L259.3 320z"/><path fill="currentColor" d="M375 159L231 303C221.6 312.4 221.6 327.6 231 336.9L375 481C381.9 487.9 392.2 489.9 401.2 486.2C410.2 482.5 416 473.7 416 464L416 384L528 384C554.5 384 576 362.5 576 336L576 304C576 277.5 554.5 256 528 256L416 256L416 176C416 166.3 410.2 157.5 401.2 153.8C392.2 150.1 381.9 152.2 375 159zM384 444.7L259.3 320L384 195.3L384 272C384 280.8 391.2 288 400 288L528 288C536.8 288 544 295.2 544 304L544 336C544 344.8 536.8 352 528 352L400 352C391.2 352 384 359.2 384 368L384 444.7zM240 512L160 512C124.7 512 96 483.3 96 448L96 192C96 156.7 124.7 128 160 128L240 128C248.8 128 256 120.8 256 112C256 103.2 248.8 96 240 96L160 96C107 96 64 139 64 192L64 448C64 501 107 544 160 544L240 544C248.8 544 256 536.8 256 528C256 519.2 248.8 512 240 512z"/></svg>

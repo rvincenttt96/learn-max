@@ -79,21 +79,19 @@ $teachers_info_active = in_array($current_page, [
 ], true);
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" class="<?= htmlspecialchars($wall_class) ?>">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
+    <?php require __DIR__ . '/../../includes/panel-theme-boot.php'; ?>
     <link rel="icon" type="image/png" href="../../assets/icons/favicon-32x32.png">
     <link rel="apple-touch-icon" href="../../assets/icons/favicon-32x32.png">
     <title><?= $title ?> - پنل آموزشی</title>
     <link href="/assets/css/bootstrap.rtl.min.css" rel="stylesheet">
-    <link href="/assets/css/dashboard-style.css?v=<?= time() ?>" rel="stylesheet">
-    <link href="/assets/css/liquid-glass.css?v=lm-edu1" rel="stylesheet">
-    <link href="/assets/css/supervisor/supervisor-landscape.css?v=s3" rel="stylesheet">
-    <?php if (!empty($wall) && !empty($wall['css'])): ?>
-    <link href="<?= htmlspecialchars($wall['css']) ?>" rel="stylesheet">
-    <?php endif; ?>
+    <link href="/assets/css/dashboard-style.css?v=lm-theme8" rel="stylesheet">
+    <link href="/assets/css/liquid-glass.css?v=lm-theme8" rel="stylesheet">
+    <link href="/assets/css/panel-theme.css?v=lm-theme8" rel="stylesheet">
     
 <style>
     body, input, button, select, textarea, .form-control {
@@ -327,11 +325,6 @@ $teachers_info_active = in_array($current_page, [
 </script>
 </head>
 <body class="lg-app <?= htmlspecialchars($wall_class) ?>">
-    <div class="lg-orbs" aria-hidden="true">
-        <span class="lg-orb lg-orb-a"></span>
-        <span class="lg-orb lg-orb-b"></span>
-        <span class="lg-orb lg-orb-c"></span>
-    </div>
     <?php require_once __DIR__ . '/../../includes/welcome-overlay.php'; ?>
     <nav class="mobile-navbar d-lg-none">
         <div class="container-fluid">
@@ -470,7 +463,8 @@ $teachers_info_active = in_array($current_page, [
                     <span class="nav-icon">💬</span> SMS Center
                 </a>
                 <hr class="my-2 mx-3">
-                <a href="../../logout.php" class="nav-item">
+                <?php require __DIR__ . '/../../includes/panel-theme-toggle.php'; ?>
+    <a href="../../logout.php" class="nav-item">
                     <span class="nav-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path opacity=".4" fill="currentColor" d="M259.3 320L384 444.7L384 368C384 359.2 391.2 352 400 352L528 352C536.8 352 544 344.8 544 336L544 304C544 295.2 536.8 288 528 288L400 288C391.2 288 384 280.8 384 272L384 195.3L259.3 320z"/><path fill="currentColor" d="M375 159L231 303C221.6 312.4 221.6 327.6 231 336.9L375 481C381.9 487.9 392.2 489.9 401.2 486.2C410.2 482.5 416 473.7 416 464L416 384L528 384C554.5 384 576 362.5 576 336L576 304C576 277.5 554.5 256 528 256L416 256L416 176C416 166.3 410.2 157.5 401.2 153.8C392.2 150.1 381.9 152.2 375 159zM384 444.7L259.3 320L384 195.3L384 272C384 280.8 391.2 288 400 288L528 288C536.8 288 544 295.2 544 304L544 336C544 344.8 536.8 352 528 352L400 352C391.2 352 384 359.2 384 368L384 444.7zM240 512L160 512C124.7 512 96 483.3 96 448L96 192C96 156.7 124.7 128 160 128L240 128C248.8 128 256 120.8 256 112C256 103.2 248.8 96 240 96L160 96C107 96 64 139 64 192L64 448C64 501 107 544 160 544L240 544C248.8 544 256 536.8 256 528C256 519.2 248.8 512 240 512z"/></svg>
                     </span> Exit
@@ -563,7 +557,8 @@ $teachers_info_active = in_array($current_page, [
                     <span class="nav-icon">💬</span> SMS Center
                 </a>
                 <hr class="my-2 mx-3">
-                <a href="../../logout.php" class="nav-item">
+                <?php require __DIR__ . '/../../includes/panel-theme-toggle.php'; ?>
+    <a href="../../logout.php" class="nav-item">
                     <span class="nav-icon">🚪</span> Exit
                 </a>
             </div>

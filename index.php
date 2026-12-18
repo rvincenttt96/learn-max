@@ -48,13 +48,14 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
             --primary-light: #5B8DEF;
             --secondary: #e2e8f0;
             --accent: #7DD3D1;
-            --dark-bg: #08080C;
-            --darker-bg: #08080C;
+            --dark-bg: #000000;
+            --darker-bg: #000000;
         }
         
         body {
-            background: #08080C;
-            min-height: 100vh;
+            background: #000000;
+            background-image: none;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -493,11 +494,6 @@ if (isset($_SESSION['logged_in']) && $_SESSION['logged_in']) {
     </style>
 </head>
 <body class="lg-app">
-    <div class="lg-orbs" aria-hidden="true">
-        <span class="lg-orb lg-orb-a"></span>
-        <span class="lg-orb lg-orb-b"></span>
-        <span class="lg-orb lg-orb-c"></span>
-    </div>
     <div class="language-particles" id="languageParticles" aria-hidden="true"></div>
     
     <div class="login-container">

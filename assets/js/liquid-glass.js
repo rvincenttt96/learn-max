@@ -73,19 +73,11 @@
     };
 
     function ensureOrbs() {
-        var wrap = document.querySelector('.lg-orbs');
-        if (!wrap) {
-            wrap = document.createElement('div');
-            wrap.className = 'lg-orbs';
-            wrap.setAttribute('aria-hidden', 'true');
-            wrap.innerHTML = '<span class="lg-orb lg-orb-a"></span><span class="lg-orb lg-orb-b"></span><span class="lg-orb lg-orb-c"></span><span class="lg-orb lg-orb-d"></span><span class="lg-orb lg-orb-e"></span><div class="lg-grid-floor"></div>';
-            document.body.insertBefore(wrap, document.body.firstChild);
-            return wrap;
-        }
-        if (!wrap.querySelector('.lg-grid-floor')) {
-            wrap.insertAdjacentHTML('beforeend', '<span class="lg-orb lg-orb-d"></span><span class="lg-orb lg-orb-e"></span><div class="lg-grid-floor"></div>');
-        }
-        return wrap;
+        // Decorative background orbs removed — keep DOM clean.
+        document.querySelectorAll('.lg-orbs').forEach(function (el) {
+            el.remove();
+        });
+        return null;
     }
 
     function hoistToBody(el) {

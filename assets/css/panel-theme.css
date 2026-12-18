@@ -1,0 +1,572 @@
+/* Learn Max educational panel — flat black / light theme.
+   Loaded after liquid-glass. Tokens + motion: emil / ghazal-ui / mobile-native. */
+
+:root {
+    color-scheme: light dark;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+html[data-theme="light"] {
+    color-scheme: light;
+}
+
+/* ——— Dark: solid black, no wallpaper / orbs / stage gradients ——— */
+html[data-theme="dark"],
+html:not([data-theme]) {
+    --lg-bg: #000000;
+    --lg-bg-soft: #000000;
+    --lg-sidebar: rgba(10, 10, 12, 0.96);
+    --lg-glass: rgba(16, 16, 20, 0.94);
+    --lg-glass-strong: #101014;
+    --lg-input: #121216;
+    --lg-border: rgba(25, 56, 184, 0.34);
+    --lg-border-hot: rgba(81, 181, 178, 0.42);
+    --lg-text: #e8eef7;
+    --lg-muted: #94a3b8;
+    --lg-blue: #1938B8;
+    --lg-teal: #51B5B2;
+    --lg-deep: #152A8C;
+    --lg-glow: none;
+    --lg-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --dark-bg: #000000;
+    --darker-bg: #000000;
+    --card-bg: #101014;
+    --card-border: rgba(25, 56, 184, 0.34);
+    --text: #e8eef7;
+    --text-light: #7DD3D1;
+    --primary: #1938B8;
+    --primary-light: #5B8DEF;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.lg-app,
+html:not([data-theme]) body,
+html:not([data-theme]) body.lg-app {
+    background: #000000 !important;
+    background-image: none !important;
+    color: var(--lg-text) !important;
+}
+
+/* Kill photographic / decorative page chrome */
+.lg-orbs,
+.lg-grid-floor,
+body.lg-app::before,
+body.lg-supervisor-landscape::before,
+body.lg-moon-5011::before,
+body.lg-wall-akhavan::before,
+body.lg-wall-matin::before,
+html.lg-supervisor-landscape body::before {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+    background-image: none !important;
+    animation: none !important;
+}
+
+.main-content-wrapper,
+.main-content-wrapper.lg-stage,
+.dashboard-layout,
+.main-content,
+.teacher-main-content,
+.supervisor-main-content {
+    background: #000000 !important;
+    background-image: none !important;
+}
+
+html[data-theme="dark"] .main-content-wrapper,
+html[data-theme="dark"] .main-content-wrapper.lg-stage,
+html:not([data-theme]) .main-content-wrapper,
+html:not([data-theme]) .main-content-wrapper.lg-stage {
+    background: #000000 !important;
+    background-image: none !important;
+}
+
+/* ——— Light mode (high contrast) ——— */
+html[data-theme="light"] {
+    --lg-bg: #f2f2f7;
+    --lg-bg-soft: #ffffff;
+    --lg-sidebar: #ffffff;
+    --lg-glass: #ffffff;
+    --lg-glass-strong: #ffffff;
+    --lg-input: #ffffff;
+    --lg-border: rgba(60, 60, 67, 0.22);
+    --lg-border-hot: rgba(25, 56, 184, 0.4);
+    --lg-text: #1d1d1f;
+    --lg-muted: #3a3a3c;
+    --lg-blue: #1938B8;
+    --lg-teal: #2a9a97;
+    --lg-deep: #152A8C;
+    --lg-glow: none;
+    --lg-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+    --dark-bg: #f2f2f7;
+    --darker-bg: #ffffff;
+    --card-bg: #ffffff;
+    --card-border: rgba(60, 60, 67, 0.2);
+    --text: #1d1d1f;
+    --text-light: #1938B8;
+    --primary: #1938B8;
+    --primary-light: #5B8DEF;
+}
+
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] body.lg-app {
+    background: #f2f2f7 !important;
+    background-image: none !important;
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .main-content-wrapper,
+html[data-theme="light"] .main-content-wrapper.lg-stage,
+html[data-theme="light"] .dashboard-layout,
+html[data-theme="light"] .main-content,
+html[data-theme="light"] .teacher-main-content,
+html[data-theme="light"] .supervisor-main-content,
+html[data-theme="light"] .student-main-content {
+    background: #f2f2f7 !important;
+    background-image: none !important;
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] .mobile-sidebar {
+    background: #ffffff !important;
+    border-color: rgba(60, 60, 67, 0.16) !important;
+    box-shadow: -6px 0 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .mobile-navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid rgba(60, 60, 67, 0.16) !important;
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .mobile-navbar .col,
+html[data-theme="light"] .mobile-navbar [style*="color:#fff"],
+html[data-theme="light"] .mobile-navbar [style*="color: #fff"] {
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .sidebar-header,
+html[data-theme="light"] .mobile-sidebar .sidebar-header,
+html[data-theme="light"] .sidebar-header .text-white,
+html[data-theme="light"] .mobile-sidebar .sidebar-header .text-white,
+html[data-theme="light"] .sidebar-header .fw-bold,
+html[data-theme="light"] .mobile-sidebar .sidebar-header .fw-bold,
+html[data-theme="light"] .sidebar-header div,
+html[data-theme="light"] .mobile-sidebar .sidebar-header div {
+    color: #1d1d1f !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .sidebar-header small,
+html[data-theme="light"] .mobile-sidebar .sidebar-header small {
+    color: #3a3a3c !important;
+    opacity: 1 !important;
+}
+
+/* Sidebar items: kill dark translucent pills that look washed-out on white */
+html[data-theme="light"] .sidebar-nav .nav-item,
+html[data-theme="light"] .mobile-sidebar .nav-item,
+html[data-theme="light"] .sidebar .nav-item,
+html[data-theme="light"] .mobile-sidebar a.nav-item,
+html[data-theme="light"] button.nav-item {
+    color: #1d1d1f !important;
+    background: #eef0f4 !important;
+    background-image: none !important;
+    border: 1px solid rgba(60, 60, 67, 0.14) !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .sidebar-nav .nav-item .nav-icon,
+html[data-theme="light"] .mobile-sidebar .nav-item .nav-icon {
+    background: #ffffff !important;
+    color: #1938B8 !important;
+    box-shadow: inset 0 0 0 1px rgba(25, 56, 184, 0.18) !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .sidebar-nav .nav-item:hover,
+html[data-theme="light"] .mobile-sidebar .nav-item:hover {
+    color: #1938B8 !important;
+    background: #e4e8f5 !important;
+    border-color: rgba(25, 56, 184, 0.28) !important;
+}
+
+html[data-theme="light"] .sidebar-nav .nav-item.active,
+html[data-theme="light"] .mobile-sidebar .nav-item.active,
+html[data-theme="light"] .sidebar .nav-item.active,
+html[data-theme="light"] .mobile-sidebar a.nav-item.active {
+    background: linear-gradient(90deg, #1938B8, #51B5B2) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 8px 18px rgba(25, 56, 184, 0.22) !important;
+}
+
+html[data-theme="light"] .sidebar-nav .nav-item.active .nav-icon,
+html[data-theme="light"] .mobile-sidebar .nav-item.active .nav-icon {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* Cards / forms — opaque, readable */
+html[data-theme="light"] .card,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .dashboard-header,
+html[data-theme="light"] .eas-card,
+html[data-theme="light"] .plc-card,
+html[data-theme="light"] .si-card,
+html[data-theme="light"] .tp-card,
+html[data-theme="light"] .tp-session,
+html[data-theme="light"] .classes-card,
+html[data-theme="light"] .term-management-card,
+html[data-theme="light"] .term-dates-card,
+html[data-theme="light"] .edu-cal-card,
+html[data-theme="light"] .supervisor-class-card,
+html[data-theme="light"] .session-class-card,
+html[data-theme="light"] .observation-class-card,
+html[data-theme="light"] .user-management-card,
+html[data-theme="light"] .modal-content,
+html[data-theme="light"] .list-group-item {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1d1d1f !important;
+    border: 1px solid rgba(60, 60, 67, 0.18) !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .form-control,
+html[data-theme="light"] .form-select,
+html[data-theme="light"] .form-control-sm,
+html[data-theme="light"] select.form-control,
+html[data-theme="light"] textarea.form-control,
+html[data-theme="light"] input.form-control,
+html[data-theme="light"] .user-management-card .form-control,
+html[data-theme="light"] .user-management-card .form-select {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1d1d1f !important;
+    border: 1.5px solid rgba(60, 60, 67, 0.28) !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .form-control::placeholder,
+html[data-theme="light"] textarea::placeholder,
+html[data-theme="light"] .form-control-sm::placeholder {
+    color: #6e6e73 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .form-label,
+html[data-theme="light"] label,
+html[data-theme="light"] .user-management-card .form-label {
+    color: #1d1d1f !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .table,
+html[data-theme="light"] .table > :not(caption) > * > *,
+html[data-theme="light"] .table-responsive-custom .table {
+    background: #ffffff !important;
+    color: #1d1d1f !important;
+    border-color: rgba(60, 60, 67, 0.16) !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .table thead th,
+html[data-theme="light"] .table-light {
+    background: #eef0f4 !important;
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .text-white,
+html[data-theme="light"] .text-light,
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] h5,
+html[data-theme="light"] h6,
+html[data-theme="light"] .card-title,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .dashboard-card h3,
+html[data-theme="light"] .dashboard-card h4,
+html[data-theme="light"] .dashboard-card h5,
+html[data-theme="light"] .dashboard-card h6,
+html[data-theme="light"] .dashboard-card p,
+html[data-theme="light"] .dashboard-card span,
+html[data-theme="light"] .dashboard-card a,
+html[data-theme="light"] .dashboard-card *,
+html[data-theme="light"] .card,
+html[data-theme="light"] .card *:not(.btn):not(.badge),
+html[data-theme="light"] .user-management-card,
+html[data-theme="light"] .user-management-card *:not(.btn):not(.badge) {
+    color: #1d1d1f !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] .dashboard-card p,
+html[data-theme="light"] .text-muted,
+html[data-theme="light"] .small,
+html[data-theme="light"] small {
+    color: #3a3a3c !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .dashboard-card .card-icon,
+html[data-theme="light"] .dashboard-card .card-icon i,
+html[data-theme="light"] .dashboard-card .card-icon svg,
+html[data-theme="light"] .dashboard-card .card-icon path {
+    color: #1938B8 !important;
+    fill: currentColor !important;
+    filter: none !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] .dashboard-card .card-icon {
+    background: rgba(25, 56, 184, 0.1) !important;
+    border: 1px solid rgba(25, 56, 184, 0.18);
+}
+
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .btn-danger,
+html[data-theme="light"] button.btn-primary {
+    background: linear-gradient(90deg, #1938B8, #51B5B2) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+}
+
+html[data-theme="light"] .btn-outline-light,
+html[data-theme="light"] .btn-outline-secondary,
+html[data-theme="light"] .btn-secondary {
+    color: #1d1d1f !important;
+    border-color: rgba(60, 60, 67, 0.28) !important;
+    background: #ffffff !important;
+}
+
+html[data-theme="light"] .user-management-card .card-header,
+html[data-theme="light"] .card-header {
+    background: linear-gradient(90deg, #1938B8, #51B5B2) !important;
+    color: #ffffff !important;
+    border: 0 !important;
+}
+
+html[data-theme="light"] .user-management-card .card-header *,
+html[data-theme="light"] .card-header * {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] hr {
+    border-color: rgba(60, 60, 67, 0.18) !important;
+    opacity: 1;
+}
+
+html[data-theme="light"] .sidebar-backdrop {
+    background: rgba(15, 23, 42, 0.4) !important;
+}
+
+/* Light tiles: one uniform white card — no red/blue/yellow washes */
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .dashboard-card[class*="bg-"],
+html[data-theme="light"] [class*="bg-class"],
+html[data-theme="light"] [class*="bg-quiz"],
+html[data-theme="light"] [class*="bg-attendance"],
+html[data-theme="light"] [class*="bg-homework"],
+html[data-theme="light"] [class*="bg-assignment"],
+html[data-theme="light"] [class*="bg-session"],
+html[data-theme="light"] [class*="bg-termplan"],
+html[data-theme="light"] [class*="bg-held"],
+html[data-theme="light"] [class*="bg-profile"],
+html[data-theme="light"] [class*="bg-bookstore"],
+html[data-theme="light"] [class*="bg-tuition"],
+html[data-theme="light"] [class*="bg-psych"],
+html[data-theme="light"] [class*="bg-announcement"],
+html[data-theme="light"] [class*="bg-error"],
+html[data-theme="light"] [class*="bg-remark"],
+html[data-theme="light"] [class*="bg-message"],
+html[data-theme="light"] [class*="bg-observation"],
+html[data-theme="light"] [class*="bg-quizbuilder"],
+html[data-theme="light"] [class*="bg-quizbooks"],
+html[data-theme="light"] .student-main-content .bg-psych,
+html[data-theme="light"] .bg-class,
+html[data-theme="light"] .bg-quiz,
+html[data-theme="light"] .bg-quizbuilder,
+html[data-theme="light"] .bg-quizbooks,
+html[data-theme="light"] .bg-attendance,
+html[data-theme="light"] .bg-homework,
+html[data-theme="light"] .bg-assignment,
+html[data-theme="light"] .bg-session,
+html[data-theme="light"] .bg-termplan,
+html[data-theme="light"] .bg-held,
+html[data-theme="light"] .bg-profile,
+html[data-theme="light"] .bg-bookstore,
+html[data-theme="light"] .bg-tuition,
+html[data-theme="light"] .bg-psych,
+html[data-theme="light"] .bg-announcement,
+html[data-theme="light"] .bg-error,
+html[data-theme="light"] .bg-remark,
+html[data-theme="light"] .bg-message,
+html[data-theme="light"] .bg-observation {
+    background: #ffffff !important;
+    background-image: none !important;
+}
+
+/* ——— Theme toggle: identical to sibling nav items, zero size jump ——— */
+button.nav-item.lm-theme-toggle,
+.lm-theme-toggle {
+    width: calc(100% - 20px) !important;
+    max-width: calc(100% - 20px) !important;
+    align-self: stretch;
+    box-sizing: border-box;
+    margin: 4px 10px !important;
+    padding: 10px 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    text-align: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 16px !important;
+    font: inherit;
+    font-weight: 500;
+    line-height: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+/* Never look “selected” / primary-blue like an active route */
+button.nav-item.lm-theme-toggle:hover,
+button.nav-item.lm-theme-toggle:focus,
+button.nav-item.lm-theme-toggle:focus-visible,
+button.nav-item.lm-theme-toggle[aria-pressed="true"],
+button.nav-item.lm-theme-toggle[aria-pressed="false"] {
+    transform: none;
+}
+
+button.nav-item.lm-theme-toggle:active {
+    transform: scale(0.97);
+}
+
+/* Resting chrome only — no hover/focus wash that makes the control look “selected” */
+html[data-theme="light"] button.nav-item.lm-theme-toggle,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:hover,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:focus,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:focus-visible,
+html[data-theme="light"] button.nav-item.lm-theme-toggle:active,
+html[data-theme="light"] button.nav-item.lm-theme-toggle[aria-pressed="true"],
+html[data-theme="light"] button.nav-item.lm-theme-toggle[aria-pressed="false"] {
+    color: #1d1d1f !important;
+    background: #eef0f4 !important;
+    background-image: none !important;
+    border: 1px solid rgba(60, 60, 67, 0.14) !important;
+    box-shadow: none !important;
+}
+
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:hover,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:focus,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:focus-visible,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle:active,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle[aria-pressed="true"],
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle[aria-pressed="false"] {
+    color: #cbd5e1 !important;
+    background: rgba(18, 18, 28, 0.28) !important;
+    background-image: none !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] button.nav-item.lm-theme-toggle::before,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle::before,
+html[data-theme="light"] button.nav-item.lm-theme-toggle::after,
+html:not([data-theme="light"]) button.nav-item.lm-theme-toggle::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
+}
+
+.lm-theme-toggle .nav-icon {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    flex: 0 0 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.lm-theme-icons,
+.lm-theme-labels {
+    display: inline-grid;
+    align-items: center;
+    justify-items: center;
+}
+
+.lm-theme-labels {
+    justify-items: start;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lm-theme-icons > svg,
+.lm-theme-labels > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+}
+
+.lm-theme-icons > svg {
+    width: 18px !important;
+    height: 18px !important;
+    display: block;
+}
+
+/* Action-matched icons: light → moon + «تاریک», dark → sun + «روشن» */
+.lm-theme-icon-sun,
+.lm-theme-label-to-dark {
+    visibility: hidden;
+}
+
+html[data-theme="light"] .lm-theme-icon-sun,
+html[data-theme="light"] .lm-theme-label-to-light {
+    visibility: hidden;
+}
+
+html[data-theme="light"] .lm-theme-icon-moon,
+html[data-theme="light"] .lm-theme-label-to-dark {
+    visibility: visible;
+}
+
+html:not([data-theme="light"]) .lm-theme-icon-moon,
+html:not([data-theme="light"]) .lm-theme-label-to-dark {
+    visibility: hidden;
+}
+
+html:not([data-theme="light"]) .lm-theme-icon-sun,
+html:not([data-theme="light"]) .lm-theme-label-to-light {
+    visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lm-theme-toggle {
+        transition: none !important;
+    }
+}
