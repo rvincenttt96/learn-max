@@ -170,12 +170,17 @@ function alocom_panel_request($method, $path, $body = null) {
 }
 
 /**
- * Active purchased organizer service (panel v2), preferring educational/class plans.
+ * Active purchased organizer service (panel v2).
+ * Class rooms MUST use educational — never webinar/business fallback.
  */
 function alocom_active_organizer_service($prefer_type = 'educational') {
-    static $cached = null;
-    if (is_array($cached)) {
-        return $cached;
+    static $cached = [];
+    $prefer_type = strtolower(trim((string)$prefer_type));
+    if ($prefer_type === '') {
+        $prefer_type = 'educational';
+    }
+    if (isset($cached[$prefer_type]) && is_array($cached[$prefer_type])) {
+        return $cached[$prefer_type];
     }
     $res = alocom_panel_request('GET', '/api/v2/service/mine-services/');
     $rows = $res['data']['results'] ?? $res['results'] ?? [];
@@ -198,6 +203,11 @@ function alocom_active_organizer_service($prefer_type = 'educational') {
             continue;
         }
         $svc = is_array($row['service'] ?? null) ? $row['service'] : [];
+        $type = strtolower(trim((string)($svc['service_type'] ?? '')));
+        // Class placement must never land on webinar capacity.
+        if ($prefer_type === 'educational' && $type === 'webinar') {
+            continue;
+        }
         $active[] = [
             'id' => (string)($row['id'] ?? ''),
             'service_type' => (string)($svc['service_type'] ?? ''),
@@ -208,21 +218,44 @@ function alocom_active_organizer_service($prefer_type = 'educational') {
             'raw' => $row,
         ];
     }
-    if (!$active) {
-        throw new Exception('سرویس فعال الوکام برای ساخت اتاق پیدا نشد (پلن کلاس را در پنل الوکام چک کنید).');
-    }
-    $prefer_type = strtolower(trim((string)$prefer_type));
     foreach ($active as $row) {
-        if ($prefer_type !== '' && strtolower($row['service_type']) === $prefer_type && $row['id'] !== '') {
-            return $cached = $row;
+        if (strtolower($row['service_type']) === $prefer_type && $row['id'] !== '') {
+            return $cached[$prefer_type] = $row;
         }
+    }
+    if ($prefer_type === 'educational') {
+        throw new Exception('پلن کلاس (educational) فعال در الوکام پیدا نشد. اتاق کلاس روی پلن وبینار ساخته نمی‌شود.');
     }
     foreach ($active as $row) {
         if ($row['id'] !== '') {
-            return $cached = $row;
+            return $cached[$prefer_type] = $row;
         }
     }
     throw new Exception('سرویس فعال الوکام برای ساخت اتاق پیدا نشد.');
+}
+
+function alocom_event_is_class_compatible(array $event) {
+    $type = strtolower(trim((string)($event['service_type'] ?? '')));
+    if ($type === 'webinar' || $type === 'business') {
+        return false;
+    }
+    $status = strtolower(trim((string)($event['display_status'] ?? '')));
+    // Webinar plan rooms show as reserved until the plan starts — class cannot run.
+    if ($status === 'reserved') {
+        return false;
+    }
+    $org = trim((string)($event['organizer_service_id'] ?? ''));
+    if ($org !== '' && $type === '') {
+        try {
+            $edu = alocom_active_organizer_service('educational');
+            if (!empty($edu['id']) && strcasecmp($org, (string)$edu['id']) !== 0) {
+                return false;
+            }
+        } catch (Exception $e) {
+            // If educational lookup fails, keep existing type/status checks only.
+        }
+    }
+    return true;
 }
 
 function alocom_normalize_link($url) {
@@ -392,14 +425,23 @@ function alocom_normalize_panel_event(array $ev) {
     if (!empty($ev['id']) && is_numeric($ev['id'])) {
         $numeric_id = (int)$ev['id'];
     }
+    $uuid = '';
+    if (!empty($ev['uuid'])) {
+        $uuid = (string)$ev['uuid'];
+    } elseif (!empty($ev['id']) && !is_numeric($ev['id'])) {
+        $uuid = (string)$ev['id'];
+    }
     return [
         'id' => $numeric_id,
-        'uuid' => is_string($ev['id'] ?? null) ? (string)$ev['id'] : (string)($ev['uuid'] ?? ''),
+        'uuid' => $uuid,
         'title' => (string)($ev['title'] ?? ''),
         'slug' => $slug,
         'alocom_link' => $link,
         'agent_service_id' => (int)($ev['agent_service_id'] ?? 0),
         'organizer_service_id' => (string)($ev['organizer_service_id'] ?? ''),
+        'service_type' => (string)($ev['service_type'] ?? ''),
+        'service_name' => (string)($ev['service_name'] ?? ''),
+        'display_status' => (string)($ev['display_status'] ?? ''),
         'status' => $ev['status'] ?? '',
         'start_by_admin' => !empty($ev['start_by_admin']) ? 1 : 0,
     ];
@@ -862,21 +904,33 @@ function alocom_match_event_by_link($class, array $events) {
         }
         $href = alocom_event_href($event);
         $got_link = alocom_normalize_link($href);
-        if ($want_link !== '' && $got_link !== '' && $want_link === $got_link) {
-            return alocom_stamp_event_link($event);
-        }
         $got_slug = alocom_slug_from_link($href);
-        if ($want_slug !== '' && $got_slug !== '' && $want_slug === $got_slug) {
-            return alocom_stamp_event_link($event);
-        }
         $slug = strtolower((string)($event['slug'] ?? ''));
-        if ($prefix !== '' && $slug !== '' && strpos($slug, $prefix) === 0) {
-            return alocom_stamp_event_link($event);
-        }
         $link = strtolower($href);
-        if ($prefix !== '' && $link !== '' && strpos($link, $prefix) !== false) {
-            return alocom_stamp_event_link($event);
+        $hit = false;
+        if ($want_link !== '' && $got_link !== '' && $want_link === $got_link) {
+            $hit = true;
+        } elseif ($want_slug !== '' && $got_slug !== '' && $want_slug === $got_slug) {
+            $hit = true;
+        } elseif ($prefix !== '' && $slug !== '' && strpos($slug, $prefix) === 0) {
+            $hit = true;
+        } elseif ($prefix !== '' && $link !== '' && strpos($link, $prefix) !== false) {
+            $hit = true;
         }
+        if (!$hit) {
+            continue;
+        }
+        if (!alocom_event_is_class_compatible($event)) {
+            alocom_log(
+                'match skip incompatible class=' . $class_id
+                . ' slug=' . $slug
+                . ' service_type=' . (string)($event['service_type'] ?? '')
+                . ' display_status=' . (string)($event['display_status'] ?? '')
+                . ' org=' . (string)($event['organizer_service_id'] ?? '')
+            );
+            continue;
+        }
+        return alocom_stamp_event_link($event);
     }
     return null;
 }
@@ -896,6 +950,36 @@ function alocom_create_event($title, $slug, $service_id, array $users = []) {
     try {
         $res = alocom_panel_request('POST', '/api/v2/event/events/', $payload);
         $node = is_array($res['data'] ?? null) ? $res['data'] : $res;
+        $got_type = strtolower(trim((string)($node['service_type'] ?? '')));
+        $got_org = trim((string)($node['organizer_service_id'] ?? ''));
+        // Never accept a class room that landed on webinar/business capacity.
+        if ($got_type !== '' && $got_type !== 'educational') {
+            $bad_uuid = trim((string)($node['id'] ?? ''));
+            alocom_log(
+                'create rejected non-educational room slug=' . $slug
+                . ' service_type=' . $got_type
+                . ' org_got=' . $got_org
+                . ' org_sent=' . $org['id']
+            );
+            if ($bad_uuid !== '') {
+                alocom_delete_panel_event_uuid($bad_uuid);
+            }
+            throw new Exception(
+                'اتاق کلاس روی پلن ' . $got_type . ' ساخته شد و حذف شد. باید فقط روی پلن کلاس (educational) ساخته شود.'
+            );
+        }
+        if ($got_org !== '' && strcasecmp($got_org, $org['id']) !== 0) {
+            $bad_uuid = trim((string)($node['id'] ?? ''));
+            alocom_log(
+                'create rejected wrong organizer slug=' . $slug
+                . ' org_got=' . $got_org
+                . ' org_sent=' . $org['id']
+            );
+            if ($bad_uuid !== '') {
+                alocom_delete_panel_event_uuid($bad_uuid);
+            }
+            throw new Exception('اتاق کلاس روی سرویس اشتباه الوکام ساخته شد و حذف شد.');
+        }
         $link = trim((string)($node['alocom_link'] ?? ''));
         $got_slug = trim((string)($node['slug'] ?? $slug));
         $numeric_id = 0;
@@ -933,13 +1017,24 @@ function alocom_create_event($title, $slug, $service_id, array $users = []) {
         } catch (Exception $e) {
             alocom_log('resolve numeric event id: ' . $e->getMessage());
         }
-        alocom_log('created panel event slug=' . $got_slug . ' uuid=' . ($node['id'] ?? '') . ' numeric=' . $numeric_id . ' org_service=' . $org['id']);
+        alocom_log(
+            'created panel event slug=' . $got_slug
+            . ' uuid=' . ($node['id'] ?? '')
+            . ' numeric=' . $numeric_id
+            . ' org_service=' . $org['id']
+            . ' service_type=' . ($node['service_type'] ?? '')
+            . ' display_status=' . ($node['display_status'] ?? '')
+        );
         return [
             'id' => $numeric_id,
             'uuid' => (string)($node['id'] ?? ''),
             'title' => (string)($node['title'] ?? $title),
             'slug' => $got_slug,
             'alocom_link' => $link,
+            'service_type' => (string)($node['service_type'] ?? 'educational'),
+            'service_name' => (string)($node['service_name'] ?? $org['name']),
+            'display_status' => (string)($node['display_status'] ?? 'active'),
+            'organizer_service_id' => $org['id'],
             'event' => [
                 'id' => $numeric_id,
                 'uuid' => (string)($node['id'] ?? ''),
@@ -948,12 +1043,19 @@ function alocom_create_event($title, $slug, $service_id, array $users = []) {
                 'alocom_link' => $link,
                 'agent_service_id' => (int)$service_id,
                 'organizer_service_id' => $org['id'],
+                'service_type' => (string)($node['service_type'] ?? 'educational'),
+                'display_status' => (string)($node['display_status'] ?? 'active'),
             ],
         ];
     } catch (Exception $e) {
         alocom_log('create panel event: ' . $e->getMessage());
         // Fall back to legacy agents create only if a numeric service id is known.
-        if ((int)$service_id <= 1000) {
+        // Never fall back when the failure is "landed on wrong plan" — that must surface.
+        if (
+            strpos($e->getMessage(), 'پلن') !== false
+            || strpos($e->getMessage(), 'سرویس اشتباه') !== false
+            || (int)$service_id <= 1000
+        ) {
             throw $e;
         }
     }
@@ -1007,6 +1109,110 @@ function alocom_delete_event($event_id) {
         }
     }
     throw ($last ?: new Exception('حذف رویداد الوکام ناموفق بود.'));
+}
+
+/**
+ * Delete an AloCom panel v2 event by UUID (best-effort).
+ */
+function alocom_delete_panel_event_uuid($uuid) {
+    $uuid = trim((string)$uuid);
+    if ($uuid === '' || !preg_match('/^[0-9a-f-]{30,}$/i', $uuid)) {
+        return false;
+    }
+    $last = null;
+    foreach ([
+        '/api/v2/event/events/' . rawurlencode($uuid) . '/',
+        '/api/v2/event/events/' . rawurlencode($uuid),
+        '/api/events/' . rawurlencode($uuid) . '/',
+        '/api/events/' . rawurlencode($uuid),
+    ] as $path) {
+        try {
+            alocom_panel_request('DELETE', $path);
+            alocom_log('deleted panel event uuid=' . $uuid . ' via ' . $path);
+            return true;
+        } catch (Exception $e) {
+            $last = $e;
+            alocom_log('delete panel event ' . $uuid . ' ' . $path . ': ' . $e->getMessage());
+        }
+    }
+    if ($last) {
+        alocom_log('delete panel event failed uuid=' . $uuid . ': ' . $last->getMessage());
+    }
+    return false;
+}
+
+/**
+ * Drop class-incompatible AloCom rooms (webinar/reserved) that match this class,
+ * so a fresh educational room can be created with the same slug.
+ */
+function alocom_purge_incompatible_class_events(array $class, array $events = null) {
+    $purged = 0;
+    try {
+        if (!is_array($events)) {
+            $events = alocom_list_events();
+        }
+    } catch (Exception $e) {
+        alocom_log('purge list: ' . $e->getMessage());
+        return 0;
+    }
+    $want_link = alocom_normalize_link($class['online_link'] ?? '');
+    $want_slug = alocom_slug_from_link($class['online_link'] ?? '');
+    $class_id = (int)($class['id'] ?? 0);
+    $prefix = $class_id > 0 ? ('gz-' . $class_id . '-') : '';
+    $expected_slug = '';
+    try {
+        $expected_slug = strtolower(alocom_event_slug($class));
+    } catch (Exception $e) {
+        $expected_slug = '';
+    }
+    foreach ($events as $event) {
+        if (!is_array($event) || alocom_event_is_class_compatible($event)) {
+            continue;
+        }
+        $href = alocom_event_href($event);
+        $got_link = alocom_normalize_link($href);
+        $got_slug = strtolower(trim((string)($event['slug'] ?? '')));
+        if ($got_slug === '') {
+            $got_slug = alocom_slug_from_link($href);
+        }
+        $hit = false;
+        if ($want_link !== '' && $got_link !== '' && $want_link === $got_link) {
+            $hit = true;
+        } elseif ($want_slug !== '' && $got_slug !== '' && $want_slug === $got_slug) {
+            $hit = true;
+        } elseif ($expected_slug !== '' && $got_slug === $expected_slug) {
+            $hit = true;
+        } elseif ($prefix !== '' && $got_slug !== '' && strpos($got_slug, $prefix) === 0) {
+            $hit = true;
+        }
+        if (!$hit) {
+            continue;
+        }
+        $uuid = trim((string)($event['uuid'] ?? ''));
+        $numeric = (int)($event['id'] ?? 0);
+        $ok = false;
+        if ($uuid !== '') {
+            $ok = alocom_delete_panel_event_uuid($uuid);
+        }
+        if (!$ok && $numeric > 0) {
+            try {
+                alocom_delete_event($numeric);
+                $ok = true;
+            } catch (Exception $e) {
+                alocom_log('purge legacy delete ' . $numeric . ': ' . $e->getMessage());
+            }
+        }
+        if ($ok) {
+            $purged++;
+            alocom_log(
+                'purged incompatible room class=' . $class_id
+                . ' slug=' . $got_slug
+                . ' service_type=' . (string)($event['service_type'] ?? '')
+                . ' uuid=' . $uuid
+            );
+        }
+    }
+    return $purged;
 }
 
 function alocom_person_full($row) {
