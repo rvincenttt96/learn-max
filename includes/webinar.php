@@ -72,6 +72,17 @@ function webinar_ensure_schema(PDO $pdo): void
     } catch (Throwable $e) {
         // ignore if already applied / no permission
     }
+    foreach ([
+        "ALTER TABLE webinar_registrations ADD COLUMN discount_code VARCHAR(32) NULL DEFAULT NULL",
+        "ALTER TABLE webinar_registrations ADD COLUMN discount_percent INT NOT NULL DEFAULT 0",
+        "ALTER TABLE webinar_registrations ADD KEY idx_webinar_discount (slug, discount_code, status)",
+    ] as $sql) {
+        try {
+            $pdo->exec($sql);
+        } catch (Throwable $e) {
+            // already exists / no permission
+        }
+    }
     $done = true;
 }
 
@@ -199,11 +210,128 @@ function webinar_price_meta(?array $cfg = null): array
     ];
 }
 
+function webinar_normalize_discount_code(string $code): string
+{
+    $code = trim($code);
+    $code = preg_replace('/\s+/', '', $code) ?? '';
+    return $code;
+}
+
+function webinar_discount_codes(?array $cfg = null): array
+{
+    $cfg = $cfg ?: webinar_config();
+    $raw = $cfg['discount_codes'] ?? [];
+    if (!is_array($raw)) {
+        return [];
+    }
+    $out = [];
+    foreach ($raw as $key => $def) {
+        if (!is_array($def)) {
+            continue;
+        }
+        $code = webinar_normalize_discount_code((string)$key);
+        if ($code === '') {
+            continue;
+        }
+        $out[strtoupper($code)] = [
+            'code' => $code,
+            'percent' => max(0, min(100, (int)($def['percent'] ?? 0))),
+            'capacity' => max(0, (int)($def['capacity'] ?? 0)),
+        ];
+    }
+    return $out;
+}
+
+function webinar_find_discount_code(?array $cfg, string $code): ?array
+{
+    $code = webinar_normalize_discount_code($code);
+    if ($code === '') {
+        return null;
+    }
+    $all = webinar_discount_codes($cfg);
+    return $all[strtoupper($code)] ?? null;
+}
+
+function webinar_discount_usage_count(PDO $pdo, string $slug, string $code): int
+{
+    webinar_ensure_schema($pdo);
+    $code = webinar_normalize_discount_code($code);
+    if ($code === '') {
+        return 0;
+    }
+    $st = $pdo->prepare("
+        SELECT COUNT(*) FROM webinar_registrations
+        WHERE slug = ?
+          AND discount_code = ?
+          AND status IN ('pending_pay', 'paid', 'fulfilled')
+    ");
+    $st->execute([$slug, $code]);
+    return (int)$st->fetchColumn();
+}
+
+/**
+ * Price after promo. Percent is taken off list_price_toman (fallback: amount_toman).
+ */
+function webinar_price_for_discount(?array $cfg, array $def): array
+{
+    $cfg = $cfg ?: webinar_config();
+    $baseMeta = webinar_price_meta($cfg);
+    $list = (int)$baseMeta['list_price_toman'];
+    $base = $list > 0 ? $list : (int)$baseMeta['amount_toman'];
+    $percent = (int)($def['percent'] ?? 0);
+    $amount = (int)round($base * (100 - $percent) / 100);
+    $amount = max(1000, $amount);
+    return [
+        'list_price_toman' => $list,
+        'amount_toman' => $amount,
+        'list_price_label' => function_exists('zibal_format_toman') ? zibal_format_toman($list) : number_format($list) . ' تومان',
+        'amount_label' => function_exists('zibal_format_toman') ? zibal_format_toman($amount) : number_format($amount) . ' تومان',
+        'has_discount' => $list > $amount,
+        'discount_code' => (string)($def['code'] ?? ''),
+        'discount_percent' => $percent,
+        'capacity' => (int)($def['capacity'] ?? 0),
+    ];
+}
+
+function webinar_registration_amount(array $row, ?array $cfg = null): int
+{
+    if ($cfg === null) {
+        $slug = trim((string)($row['slug'] ?? ''));
+        $cfg = $slug !== '' ? webinar_config($slug) : webinar_config();
+    }
+    $code = webinar_normalize_discount_code((string)($row['discount_code'] ?? ''));
+    if ($code !== '') {
+        $def = webinar_find_discount_code($cfg, $code);
+        if ($def) {
+            return (int)webinar_price_for_discount($cfg, $def)['amount_toman'];
+        }
+    }
+    $fromRow = (int)($row['amount_toman'] ?? 0);
+    if ($fromRow >= 1000) {
+        return $fromRow;
+    }
+    return max(1000, (int)($cfg['amount_toman'] ?? 0));
+}
+
 function webinar_public_fields(array $row): array
 {
     $ag = (string)($row['age_group'] ?? '');
     $age_keys = webinar_normalize_age_groups($ag);
-    $price = webinar_price_meta();
+    $cfg = webinar_config();
+    $price = webinar_price_meta($cfg);
+    $code = webinar_normalize_discount_code((string)($row['discount_code'] ?? ''));
+    $percent = (int)($row['discount_percent'] ?? 0);
+    $amount = webinar_registration_amount($row, $cfg);
+    $list = (int)$price['list_price_toman'];
+    if ($code !== '') {
+        $def = webinar_find_discount_code($cfg, $code);
+        if ($def) {
+            $priced = webinar_price_for_discount($cfg, $def);
+            $amount = (int)$priced['amount_toman'];
+            $percent = (int)$priced['discount_percent'];
+            $list = (int)$priced['list_price_toman'];
+        }
+    }
     return [
         'token' => (string)($row['token'] ?? ''),
         'first_name' => (string)($row['first_name'] ?? ''),
@@ -216,16 +344,20 @@ function webinar_public_fields(array $row): array
         'age_groups' => $age_keys,
         'age_group_label' => webinar_age_groups_label($ag),
         'referral' => (string)($row['referral'] ?? ''),
-        'amount_toman' => (int)($row['amount_toman'] ?? $price['amount_toman']),
+        'amount_toman' => $amount,
         'amount_label' => function_exists('zibal_format_toman')
-            ? zibal_format_toman((int)($row['amount_toman'] ?? $price['amount_toman']))
-            : number_format((int)($row['amount_toman'] ?? $price['amount_toman'])) . ' تومان',
-        'list_price_toman' => $price['list_price_toman'],
-        'list_price_label' => $price['list_price_label'],
-        'has_discount' => $price['has_discount'],
+            ? zibal_format_toman($amount)
+            : number_format($amount) . ' تومان',
+        'list_price_toman' => $list,
+        'list_price_label' => function_exists('zibal_format_toman')
+            ? zibal_format_toman($list)
+            : number_format($list) . ' تومان',
+        'has_discount' => $list > $amount && $amount > 0,
+        'discount_code' => $code,
+        'discount_percent' => $percent,
         'status' => (string)($row['status'] ?? 'draft'),
         'alocom_username' => (string)($row['alocom_username'] ?? ''),
-        'alocom_link' => (string)(webinar_config()['alocom_link'] ?? ''),
+        'alocom_link' => (string)($cfg['alocom_link'] ?? ''),
     ];
 }
 
@@ -311,13 +443,35 @@ function webinar_save_registration(PDO $pdo, string $token, array $input): array
     }
     $data = webinar_validate_payload($input);
     $cfg = webinar_config((string)$row['slug']);
-    $amount = max(1000, (int)($cfg['amount_toman'] ?? 0));
+    $discountCode = webinar_normalize_discount_code((string)($row['discount_code'] ?? ''));
+    $discountPercent = (int)($row['discount_percent'] ?? 0);
+    $inputCode = webinar_normalize_discount_code((string)($input['discount_code'] ?? ''));
+    if ($inputCode !== '') {
+        $applied = webinar_resolve_discount_for_apply($pdo, $cfg, (string)$row['slug'], $inputCode, (int)$row['id']);
+        $discountCode = $applied['code'];
+        $discountPercent = $applied['percent'];
+        $amount = $applied['amount_toman'];
+    } elseif ($discountCode !== '') {
+        $def = webinar_find_discount_code($cfg, $discountCode);
+        if (!$def) {
+            $discountCode = '';
+            $discountPercent = 0;
+            $amount = max(1000, (int)($cfg['amount_toman'] ?? 0));
+        } else {
+            $amount = (int)webinar_price_for_discount($cfg, $def)['amount_toman'];
+            $discountPercent = (int)$def['percent'];
+        }
+    } else {
+        $amount = max(1000, (int)($cfg['amount_toman'] ?? 0));
+    }
 
     $pdo->prepare("
         UPDATE webinar_registrations
         SET first_name = ?, last_name = ?, phone = ?, national_id = ?, birth_date = ?,
             teaching_years = ?, age_group = ?, referral = ?,
-            amount_toman = ?, amount_rial = ?, status = 'ready', error_message = NULL
+            amount_toman = ?, amount_rial = ?,
+            discount_code = ?, discount_percent = ?,
+            status = 'ready', error_message = NULL
         WHERE id = ? AND status IN ('draft','ready','failed','cancelled')
     ")->execute([
         $data['first_name'],
@@ -330,9 +484,97 @@ function webinar_save_registration(PDO $pdo, string $token, array $input): array
         $data['referral'],
         $amount,
         $amount * 10,
+        $discountCode !== '' ? $discountCode : null,
+        $discountPercent,
         (int)$row['id'],
     ]);
 
+    return webinar_find_by_token($pdo, $token);
+}
+
+/**
+ * @return array{code:string,percent:int,amount_toman:int,capacity:int,used:int,remaining:int}
+ */
+function webinar_resolve_discount_for_apply(PDO $pdo, array $cfg, string $slug, string $code, int $ignoreId = 0): array
+{
+    $def = webinar_find_discount_code($cfg, $code);
+    if (!$def) {
+        throw new Exception('کد تخفیف معتبر نیست.');
+    }
+    if ((int)$def['percent'] <= 0) {
+        throw new Exception('کد تخفیف معتبر نیست.');
+    }
+    $used = webinar_discount_usage_count($pdo, $slug, $def['code']);
+    // Ignore current row if it already reserved this code in a committed status (re-apply).
+    if ($ignoreId > 0) {
+        $st = $pdo->prepare("
+            SELECT status, discount_code FROM webinar_registrations WHERE id = ? LIMIT 1
+        ");
+        $st->execute([$ignoreId]);
+        $mine = $st->fetch(PDO::FETCH_ASSOC) ?: null;
+        if (
+            $mine
+            && strcasecmp((string)($mine['discount_code'] ?? ''), $def['code']) === 0
+            && in_array((string)($mine['status'] ?? ''), ['pending_pay', 'paid', 'fulfilled'], true)
+        ) {
+            $used = max(0, $used - 1);
+        }
+    }
+    $capacity = (int)$def['capacity'];
+    if ($capacity > 0 && $used >= $capacity) {
+        throw new Exception('ظرفیت این کد تخفیف تکمیل شده است.');
+    }
+    $priced = webinar_price_for_discount($cfg, $def);
+    return [
+        'code' => $def['code'],
+        'percent' => (int)$def['percent'],
+        'amount_toman' => (int)$priced['amount_toman'],
+        'capacity' => $capacity,
+        'used' => $used,
+        'remaining' => $capacity > 0 ? max(0, $capacity - $used) : 0,
+    ];
+}
+
+function webinar_apply_discount_code(PDO $pdo, string $token, string $code): array
+{
+    $row = webinar_find_by_token($pdo, $token);
+    if (!$row) {
+        throw new Exception('جلسه ثبت‌نام منقضی شده؛ صفحه را تازه کنید.');
+    }
+    if (in_array($row['status'], ['paid', 'fulfilled'], true)) {
+        throw new Exception('این ثبت‌نام قابل ویرایش نیست.');
+    }
+    if ($row['status'] === 'pending_pay') {
+        throw new Exception('پرداخت در جریان است؛ کد را قبل از رفتن به درگاه اعمال کنید.');
+    }
+    $cfg = webinar_config((string)$row['slug']);
+    $code = webinar_normalize_discount_code($code);
+    if ($code === '') {
+        // Clear promo → restore sale price.
+        $amount = max(1000, (int)($cfg['amount_toman'] ?? 0));
+        $pdo->prepare("
+            UPDATE webinar_registrations
+            SET discount_code = NULL, discount_percent = 0,
+                amount_toman = ?, amount_rial = ?, error_message = NULL
+            WHERE id = ? AND status IN ('draft','ready','failed','cancelled')
+        ")->execute([$amount, $amount * 10, (int)$row['id']]);
+        return webinar_find_by_token($pdo, $token);
+    }
+
+    $applied = webinar_resolve_discount_for_apply($pdo, $cfg, (string)$row['slug'], $code, (int)$row['id']);
+    $pdo->prepare("
+        UPDATE webinar_registrations
+        SET discount_code = ?, discount_percent = ?,
+            amount_toman = ?, amount_rial = ?, error_message = NULL,
+            status = IF(status = 'draft', 'draft', status)
+        WHERE id = ? AND status IN ('draft','ready','failed','cancelled')
+    ")->execute([
+        $applied['code'],
+        $applied['percent'],
+        $applied['amount_toman'],
+        $applied['amount_toman'] * 10,
+        (int)$row['id'],
+    ]);
     return webinar_find_by_token($pdo, $token);
 }
 
@@ -360,6 +602,24 @@ function webinar_start_payment(PDO $pdo, string $token): array
         throw new Exception('ابتدا فرم را کامل کنید.');
     }
     $cfg = webinar_config((string)$row['slug']);
+    // Re-check promo capacity right before gateway (avoid overselling the 70 seats).
+    $code = webinar_normalize_discount_code((string)($row['discount_code'] ?? ''));
+    if ($code !== '') {
+        $applied = webinar_resolve_discount_for_apply($pdo, $cfg, (string)$row['slug'], $code, (int)$row['id']);
+        if ((int)$row['amount_toman'] !== (int)$applied['amount_toman'] || (int)($row['discount_percent'] ?? 0) !== (int)$applied['percent']) {
+            $pdo->prepare("
+                UPDATE webinar_registrations
+                SET amount_toman = ?, amount_rial = ?, discount_percent = ?
+                WHERE id = ?
+            ")->execute([
+                $applied['amount_toman'],
+                $applied['amount_toman'] * 10,
+                $applied['percent'],
+                (int)$row['id'],
+            ]);
+            $row = webinar_find_by_token($pdo, $token) ?: $row;
+        }
+    }
     $amount_toman = max(1000, (int)$row['amount_toman']);
     $fee = zibal_calc_gateway_fee_tomans($amount_toman);
     $total_toman = $amount_toman + $fee;

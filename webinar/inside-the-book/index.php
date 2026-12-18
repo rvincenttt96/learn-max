@@ -233,6 +233,37 @@ h1{margin:0 0 8px; font-size:1.35rem; line-height:1.35; letter-spacing:-.02em; c
 .paybox .total{margin-top:4px; color:#f8fafc; font-weight:700; font-size:1.08rem}
 .price-now{color:#f8fafc; font-weight:700}
 .price-old{color:var(--muted); text-decoration:line-through; text-decoration-thickness:1.5px; font-weight:500; font-size:.92em; margin-inline-start:8px}
+.coupon{
+  margin-top:14px; display:grid; gap:8px;
+}
+.coupon-row{
+  display:flex; gap:8px; align-items:stretch;
+}
+.coupon-row .field{flex:1; margin:0}
+.coupon-row input{
+  width:100%; min-height:50px; font-size:16px; letter-spacing:.02em;
+}
+.btn-coupon{
+  flex:0 0 auto; min-width:96px; min-height:50px; padding:0 14px;
+  border-radius:14px; border:1px solid rgba(81,181,178,.35);
+  background:rgba(81,181,178,.12); color:#e8f7f6; font:inherit; font-weight:600;
+  cursor:pointer; touch-action:manipulation;
+  transition: transform 140ms var(--ease-out), opacity 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.btn-coupon:active{transform:scale(0.97)}
+@media (hover:hover) and (pointer:fine){
+  .btn-coupon:hover{border-color:rgba(91,141,239,.55)}
+}
+.coupon-msg{
+  margin:0; font-size:.84rem; color:var(--lm-teal); min-height:1.2em;
+  opacity:0; transform:translateY(4px);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.coupon-msg.show{opacity:1; transform:translateY(0)}
+.coupon-msg.is-err{color:#fca5a5}
+@media (prefers-reduced-motion:reduce){
+  .coupon-msg{transition:none; transform:none}
+}
 .summary{margin:0 0 14px; padding:0; list-style:none; display:grid; gap:8px}
 .summary li{display:flex; justify-content:space-between; gap:12px; font-size:.9rem; color:var(--muted)}
 .summary b{color:#f8fafc; font-weight:600; text-align:left}
@@ -417,8 +448,16 @@ h1{margin:0 0 8px; font-size:1.35rem; line-height:1.35; letter-spacing:-.02em; c
           <div class="line total">
             <span>مبلغ قابل پرداخت</span>
             <strong>
-              <span class="price-now" id="sumAmount"><?= htmlspecialchars($amount_label, ENT_QUOTES, 'UTF-8') ?></span><?php if ($has_discount): ?><span class="price-old" id="sumList"><?= htmlspecialchars($list_price_label, ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
+              <span class="price-now" id="sumAmount"><?= htmlspecialchars($amount_label, ENT_QUOTES, 'UTF-8') ?></span><span class="price-old" id="sumList" <?= $has_discount ? '' : 'hidden' ?>><?= htmlspecialchars($list_price_label, ENT_QUOTES, 'UTF-8') ?></span>
             </strong>
+          </div>
+          <div class="coupon">
+            <label class="label" for="discount_code">کد تخفیف</label>
+            <div class="coupon-row">
+              <div class="field"><input id="discount_code" name="discount_code" type="text" inputmode="text" autocomplete="off" maxlength="32" placeholder="مثلاً LearnMax20" style="font-size:16px"></div>
+              <button type="button" class="btn-coupon" id="applyCodeBtn">اعمال</button>
+            </div>
+            <p class="coupon-msg" id="couponMsg" aria-live="polite"></p>
           </div>
         </div>
         <p class="err" data-err></p>
@@ -445,8 +484,35 @@ h1{margin:0 0 8px; font-size:1.35rem; line-height:1.35; letter-spacing:-.02em; c
 
   const state = {
     first_name:'', last_name:'', phone:'', national_id:'',
-    birth_date:'', teaching_years:'', age_groups:[], referral:''
+    birth_date:'', teaching_years:'', age_groups:[], referral:'',
+    discount_code:''
   };
+
+  function setCouponMsg(msg, isErr){
+    const el = document.getElementById('couponMsg');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('is-err', !!isErr);
+    el.classList.toggle('show', !!msg);
+  }
+
+  function updatePrice(reg, listLabel){
+    if (!reg) return;
+    document.getElementById('sumAmount').textContent = reg.amount_label || '';
+    const listEl = document.getElementById('sumList');
+    if (listEl) {
+      const label = listLabel || reg.list_price_label || '';
+      listEl.textContent = label;
+      const show = !!(reg.has_discount && label);
+      if (show) listEl.removeAttribute('hidden');
+      else listEl.setAttribute('hidden', '');
+    }
+    state.discount_code = reg.discount_code || '';
+    const input = document.getElementById('discount_code');
+    if (input && state.discount_code && input.value.trim() === '') {
+      input.value = state.discount_code;
+    }
+  }
 
   function setBusy(on){
     busy = !!on;
@@ -589,9 +655,8 @@ h1{margin:0 0 8px; font-size:1.35rem; line-height:1.35; letter-spacing:-.02em; c
           age_group: state.age_groups.join(',')
         });
         const data = await api('save', payload);
-        document.getElementById('sumAmount').textContent = data.registration.amount_label;
-        const listEl = document.getElementById('sumList');
-        if (listEl && data.list_price_label) listEl.textContent = data.list_price_label;
+        updatePrice(data.registration, data.list_price_label);
+        setCouponMsg('');
         setBusy(false);
         showStep(9);
         return;
@@ -606,6 +671,24 @@ h1{margin:0 0 8px; font-size:1.35rem; line-height:1.35; letter-spacing:-.02em; c
   function goBack(){
     if (busy) return;
     if (step > 0) showStep(step - 1);
+  }
+
+  async function applyCode(){
+    if (busy) return;
+    try {
+      activeErr('');
+      setCouponMsg('');
+      await ensureBoot();
+      setBusy(true);
+      const code = (document.getElementById('discount_code').value || '').trim();
+      const data = await api('apply_code', {token, discount_code: code});
+      updatePrice(data.registration, data.list_price_label);
+      setCouponMsg(data.message || (code ? 'کد اعمال شد.' : 'کد برداشته شد.'), false);
+    } catch (e) {
+      setCouponMsg(e.message || 'اعمال کد ناموفق بود.', true);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function pay(){
@@ -624,6 +707,10 @@ h1{margin:0 0 8px; font-size:1.35rem; line-height:1.35; letter-spacing:-.02em; c
   document.querySelectorAll('[data-next]').forEach(btn => btn.addEventListener('click', goNext));
   document.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', goBack));
   document.getElementById('payBtn').addEventListener('click', pay);
+  document.getElementById('applyCodeBtn').addEventListener('click', applyCode);
+  document.getElementById('discount_code').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); applyCode(); }
+  });
   document.querySelectorAll('.chip').forEach(btn => {
     btn.addEventListener('click', () => {
       btn.classList.toggle('is-on');
