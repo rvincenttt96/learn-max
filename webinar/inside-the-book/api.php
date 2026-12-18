@@ -59,6 +59,26 @@ try {
         ]);
     }
 
+    if ($action === 'apply_code') {
+        $token = trim((string)($input['token'] ?? ''));
+        if ($token === '') {
+            throw new Exception('توکن نامعتبر است.');
+        }
+        $code = (string)($input['discount_code'] ?? $input['code'] ?? '');
+        $row = webinar_apply_discount_code($pdo, $token, $code);
+        $fields = webinar_public_fields($row);
+        $msg = $fields['discount_code'] !== ''
+            ? ('کد ' . $fields['discount_code'] . ' اعمال شد — ' . (int)$fields['discount_percent'] . '٪ تخفیف')
+            : 'کد تخفیف برداشته شد.';
+        webinar_json([
+            'ok' => true,
+            'message' => $msg,
+            'registration' => $fields,
+            'list_price_label' => $fields['list_price_label'],
+            'has_discount' => $fields['has_discount'],
+        ]);
+    }
+
     if ($action === 'pay') {
         $token = trim((string)($input['token'] ?? ''));
         if ($token === '') {
