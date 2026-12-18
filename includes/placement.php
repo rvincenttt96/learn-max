@@ -561,10 +561,10 @@ function placement_provision_online(PDO $pdo, array $saved) {
         }
         $saved['alocom_ok'] = false;
         $detail = trim((string)$e->getMessage());
-        if ($detail !== '' && (stripos($detail, 'منقضی') !== false || stripos($detail, 'expired') !== false || stripos($detail, 'سرویس') !== false)) {
+        if ($detail !== '' && (stripos($detail, 'منقضی') !== false || stripos($detail, 'expired') !== false)) {
             $saved['alocom_warning'] = 'کلاس ذخیره شد ولی اتاق الوکام ساخته نشد: سرویس/پلن الوکام منقضی یا غیرفعال است. در پنل الوکام پلن کلاس را تمدید کنید، بعد دوباره ذخیره کنید.';
         } elseif ($detail !== '') {
-            $saved['alocom_warning'] = 'کلاس ذخیره شد ولی اتاق الوکام ساخته نشد. ' . mb_substr($detail, 0, 180, 'UTF-8');
+            $saved['alocom_warning'] = 'کلاس ذخیره شد ولی اتاق الوکام ساخته نشد. ' . mb_substr($detail, 0, 200, 'UTF-8');
         } else {
             $saved['alocom_warning'] = 'کلاس ذخیره شد ولی اتاق الوکام ساخته نشد. دوباره ذخیره کنید.';
         }

@@ -28,6 +28,9 @@ return [
     ],
     'alocom' => [
         'base' => 'https://pnlapi.alocom.co',
+        'panel_base' => 'https://panel.alocom.co',
+        // Optional legacy numeric service id; room create prefers active educational plan via panel v2.
+        'agent_service_id' => 0,
         'username' => '',
         'password' => '',
     ],

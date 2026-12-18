@@ -930,6 +930,17 @@ function alocom_ensure_class_event(PDO $pdo, array $class) {
     }
     $class_id = (int)($class['id'] ?? 0);
     $events = alocom_list_events();
+    // Drop webinar/reserved rooms that collide with this class before matching/create.
+    if (function_exists('alocom_purge_incompatible_class_events')) {
+        $purged = alocom_purge_incompatible_class_events($class, $events);
+        if ($purged > 0) {
+            try {
+                $events = alocom_list_events();
+            } catch (Exception $e) {
+                alocom_log('ensure re-list after purge: ' . $e->getMessage());
+            }
+        }
+    }
     $found = alocom_match_event_by_link($class, $events);
     if ($found) {
         $link = trim((string)($found['alocom_link'] ?? alocom_event_href($found) ?: ($class['online_link'] ?? '')));
@@ -960,6 +971,7 @@ function alocom_ensure_class_event(PDO $pdo, array $class) {
         $try_slug = $i === 0 ? $slug : ($slug . '-' . substr(md5((string)microtime(true) . $i), 0, 5));
         $try_title = alocom_event_title($class, $i);
         try {
+            // alocom_create_event always binds organizer_service_id to educational.
             $created = alocom_create_event($try_title, $try_slug, $service_id, []);
             break;
         } catch (Exception $e) {
