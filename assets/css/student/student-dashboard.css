@@ -18,6 +18,21 @@
     margin: 0;
 }
 
+html[data-theme="light"] .dashboard-card h5 {
+    color: #1d1d1f !important;
+}
+
+html[data-theme="light"] .dashboard-card p {
+    color: #3a3a3c !important;
+}
+
+html[data-theme="light"] .dashboard-card .card-icon,
+html[data-theme="light"] .dashboard-card .card-icon svg,
+html[data-theme="light"] .dashboard-card .card-icon path {
+    color: #1938B8 !important;
+    opacity: 1 !important;
+}
+
 .card-icon {
     width: 74px;
     height: 74px;
