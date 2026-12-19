@@ -2,6 +2,54 @@
 require_once '../../includes/auth.php';
 require_once '../../includes/db.php';
 require_once '../../includes/sms.php';
+require_once '../../includes/zibal-links.php';
+
+function sms_pattern_is_paylink(string $pattern_code): bool
+{
+    if ($pattern_code === 'amaUiZEeut') {
+        return true;
+    }
+    if (!function_exists('sms_get_patterns')) {
+        return false;
+    }
+    $page = 1;
+    $last = 1;
+    do {
+        $res = sms_get_patterns($page);
+        foreach (($res['patterns'] ?? []) as $pattern) {
+            if ((string)($pattern['code'] ?? '') !== $pattern_code) {
+                continue;
+            }
+            $text = (string)($pattern['text'] ?? $pattern['message'] ?? '');
+            return stripos($text, 'pay.php') !== false;
+        }
+        $last = max(1, (int)($res['meta']['last_page'] ?? 1));
+        $page++;
+    } while ($page <= $last && $page <= 5);
+    return false;
+}
+
+function sms_assert_paylink_pattern_token(PDO $pdo, string $pattern_code, array $vars): void
+{
+    if (!sms_pattern_is_paylink($pattern_code)) {
+        return;
+    }
+    $token = preg_replace('/[^a-zA-Z0-9]/', '', (string)($vars['code'] ?? $vars['token'] ?? ''));
+    if ($token === '' || $token === '0') {
+        throw new Exception('لینک پرداخت باید از پنل حسابداری با دکمه «لینک پرداخت» ساخته شود. مقدار %code% توکن واقعی لینک نیست.');
+    }
+    zibal_links_ensure_schema($pdo);
+    $st = $pdo->prepare("SELECT token, status, expires_at FROM zibal_payment_links WHERE token = ? LIMIT 1");
+    $st->execute([$token]);
+    $link = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$link) {
+        throw new Exception('این کد به هیچ لینک پرداخت فعالی وصل نیست. مبلغ یا نام کتاب را به‌جای توکن لینک نفرستید.');
+    }
+    $expires = strtotime((string)($link['expires_at'] ?? ''));
+    if (($link['status'] ?? '') !== 'active' || $expires === false || $expires <= time()) {
+        throw new Exception('این لینک پرداخت منقضی یا غیرفعال است. از پنل حسابداری لینک تازه بسازید.');
+    }
+}
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -186,6 +234,7 @@ try {
                     if ($pattern_code === '') {
                         throw new Exception('کد پترن الزامی است');
                     }
+                    sms_assert_paylink_pattern_token($pdo, $pattern_code, $vars);
 
                     // Dynamically map variables if specified
                     $active_vars = [];
