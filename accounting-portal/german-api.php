@@ -199,9 +199,63 @@ function ga_status(int $total, int $paid): string
     return ($total - $paid) <= 0 ? 'paid' : 'unpaid';
 }
 
+function ga_paylink_merchant(): string
+{
+    static $merchant = null;
+    if ($merchant !== null) {
+        return $merchant;
+    }
+    $paths = [
+        __DIR__ . '/../edu/includes/zibal-config.php',
+        __DIR__ . '/../includes/zibal-config.php',
+    ];
+    foreach ($paths as $path) {
+        if (!is_file($path)) {
+            continue;
+        }
+        $cfg = require $path;
+        if (is_array($cfg)) {
+            $found = trim((string)($cfg['merchant'] ?? ''));
+            if ($found !== '') {
+                $merchant = $found;
+                return $merchant;
+            }
+        }
+    }
+    $merchant = '';
+    return $merchant;
+}
+
 function ga_paylink_secret(): string
 {
-    return hash('sha256', 'ghazal-paylink-v1|6b0d860c641eb671faa43ce0');
+    $merchant = ga_paylink_merchant();
+    if ($merchant === '') {
+        $merchant = 'missing-merchant';
+    }
+    return hash('sha256', 'ghazal-paylink-v1|' . $merchant);
+}
+
+function ga_edu_paylink_request(string $payload, int $timeout = 20): array
+{
+    $ch = curl_init('https://edu.learnmaxacademy.ir/api-paylink.php');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => $timeout,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => 0,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'X-Ghazal-Paylink: ' . ga_paylink_secret(),
+        ],
+    ]);
+    $raw = curl_exec($ch);
+    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+    return ['raw' => $raw, 'http' => $http, 'err' => $err];
 }
 
 function ga_json_input(): array
@@ -526,25 +580,10 @@ try {
             'term_id' => $termId,
         ], JSON_UNESCAPED_UNICODE);
 
-        $ch = curl_init('https://edu.learnmaxacademy.ir/api-paylink.php');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $payload,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_RESOLVE => ['edu.learnmaxacademy.ir:443:195.28.169.44'],
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => 0,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'Accept: application/json',
-                'X-Ghazal-Paylink: ' . ga_paylink_secret(),
-            ],
-        ]);
-        $raw = curl_exec($ch);
-        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err = curl_error($ch);
-        curl_close($ch);
+        $call = ga_edu_paylink_request($payload, 20);
+        $raw = $call['raw'];
+        $http = $call['http'];
+        $err = $call['err'];
 
         if ($raw === false) {
             throw new RuntimeException('خطا در اتصال به سرور کتابفروشی: ' . $err);
@@ -727,23 +766,8 @@ try {
         $books = ['sales_total' => 0, 'buy_total' => 0, 'net_profit' => 0, 'postage_total' => 0, 'order_count' => 0];
         try {
             $payload = json_encode(['action' => 'bookstore_profit', 'term_id' => $termId], JSON_UNESCAPED_UNICODE);
-            $ch = curl_init('https://edu.learnmaxacademy.ir/api-paylink.php');
-            curl_setopt_array($ch, [
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => $payload,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => 12,
-                CURLOPT_RESOLVE => ['edu.learnmaxacademy.ir:443:195.28.169.44'],
-                CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_SSL_VERIFYHOST => 0,
-                CURLOPT_HTTPHEADER => [
-                    'Content-Type: application/json',
-                    'Accept: application/json',
-                    'X-Ghazal-Paylink: ' . ga_paylink_secret(),
-                ],
-            ]);
-            $raw = curl_exec($ch);
-            curl_close($ch);
+            $call = ga_edu_paylink_request($payload, 12);
+            $raw = $call['raw'];
             $dec = json_decode((string)$raw, true);
             if (is_array($dec) && !empty($dec['ok'])) {
                 $books = [
@@ -777,25 +801,10 @@ try {
             'phone' => trim((string)($in['phone'] ?? '')),
         ], JSON_UNESCAPED_UNICODE);
 
-        $ch = curl_init('https://edu.learnmaxacademy.ir/api-paylink.php');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $payload,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_RESOLVE => ['edu.learnmaxacademy.ir:443:195.28.169.44'],
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => 0,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'Accept: application/json',
-                'X-Ghazal-Paylink: ' . ga_paylink_secret(),
-            ],
-        ]);
-        $raw = curl_exec($ch);
-        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $cerr = curl_error($ch);
-        curl_close($ch);
+        $call = ga_edu_paylink_request($payload, 20);
+        $raw = $call['raw'];
+        $http = $call['http'];
+        $cerr = $call['err'];
 
         if ($raw === false || $cerr !== '') {
             throw new RuntimeException('خطا در ارتباط با سرویس پیامک: ' . $cerr);
@@ -919,25 +928,10 @@ try {
             'created_by' => (string)($user['username'] ?? 'accounting'),
         ], JSON_UNESCAPED_UNICODE);
 
-        $ch = curl_init('https://edu.learnmaxacademy.ir/api-paylink.php');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $payload,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 15,
-            CURLOPT_RESOLVE => ['edu.learnmaxacademy.ir:443:195.28.169.44'],
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => 0,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'Accept: application/json',
-                'X-Ghazal-Paylink: ' . ga_paylink_secret(),
-            ],
-        ]);
-        $raw = curl_exec($ch);
-        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $cerr = curl_error($ch);
-        curl_close($ch);
+        $call = ga_edu_paylink_request($payload, 15);
+        $raw = $call['raw'];
+        $http = $call['http'];
+        $cerr = $call['err'];
 
         if ($raw === false || $cerr !== '') {
             throw new RuntimeException('خطا در ارتباط با سرور لینک پرداخت: ' . $cerr);
@@ -1013,25 +1007,10 @@ try {
         }
         $in['actor'] = (string)($user['username'] ?? 'حسابداری');
 
-        $ch = curl_init('https://edu.learnmaxacademy.ir/api-paylink.php');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($in, JSON_UNESCAPED_UNICODE),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_RESOLVE => ['edu.learnmaxacademy.ir:443:195.28.169.44'],
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => 0,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'Accept: application/json',
-                'X-Ghazal-Paylink: ' . ga_paylink_secret(),
-            ],
-        ]);
-        $raw = curl_exec($ch);
-        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $cerr = curl_error($ch);
-        curl_close($ch);
+        $call = ga_edu_paylink_request(json_encode($in, JSON_UNESCAPED_UNICODE), 20);
+        $raw = $call['raw'];
+        $http = $call['http'];
+        $cerr = $call['err'];
 
         if ($raw === false || $cerr !== '') {
             throw new RuntimeException('خطا در ارتباط با انبار کتاب‌فروشی: ' . $cerr);

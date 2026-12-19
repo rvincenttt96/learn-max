@@ -474,14 +474,8 @@ if ($action === 'send_sms') {
     $send_type = 'simple';
     $sms_res = sms_send_once($phone, $text);
     $ok = !empty($sms_res['ok']);
-
-    // Optional: also try registered pattern if configured with %token% (never %code%).
-    if (!$ok && $pattern_code !== '' && function_exists('sendFarazSMS')) {
-        $send_type = 'pattern';
-        $sms_res = sendFarazSMS($phone, $pattern_code, $sms_vars);
-        $api_status = is_array($sms_res['response'] ?? null) ? (string)($sms_res['response']['status'] ?? '') : '';
-        $ok = ((int)($sms_res['http_code'] ?? 0) >= 200 && (int)($sms_res['http_code'] ?? 0) < 300 && ($api_status === '' || $api_status === 'success'));
-    }
+    // Do not fall back to the Faraz paylink pattern: its URL placeholder is %code%,
+    // which is not the generated pay token and produces dead pay.php links.
 
     // Record immediately in sms_manual_logs so Supervisor SMS Center displays it in real time
     try {
