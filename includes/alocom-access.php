@@ -510,7 +510,11 @@ function alocom_event_patch_payload(array $event_detail, array $overrides = []) 
         $service_id = (int)alocom_best_service_id_from_detail($event_detail);
     }
     if ($service_id <= 1000) {
-        $service_id = (int)($ev['agent_service_id'] ?? ($ev['id_service_agent'] ?? 0));
+        $from_event = (int)($ev['agent_service_id'] ?? ($ev['id_service_agent'] ?? 0));
+        $event_type = strtolower(trim((string)($ev['service_type'] ?? $ev['type'] ?? '')));
+        if ($from_event > 1000 && $event_type !== 'webinar' && $event_type !== 'business') {
+            $service_id = $from_event;
+        }
     }
     if ($service_id <= 1000 && function_exists('alocom_pick_service_id')) {
         try {
@@ -522,7 +526,9 @@ function alocom_event_patch_payload(array $event_detail, array $overrides = []) 
     $payload = [
         'title' => $ev['title'] ?? '',
         'agent_service_id' => $service_id ?: null,
-        'id_service_agent' => $ev['id_service_agent'] ?? ($service_id ?: null),
+        // Always rewrite both fields — keeping a webinar id_service_agent would
+        // leave the class room reserved / inactive.
+        'id_service_agent' => $service_id ?: ($ev['id_service_agent'] ?? null),
         'slug' => $ev['slug'] ?? '',
         'status' => alocom_event_is_inactive($ev['status'] ?? 1) ? 0 : 1,
         'admin_by_start' => 0,
