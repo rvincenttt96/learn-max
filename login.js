@@ -14,7 +14,7 @@
   var APP_CSS = '/assets/index-BzoE7TQo.css?v=lm-theme1';
   var APP_THEME = '/assets/lm-theme.css?v=lm-theme2';
   var APP_JS = '/assets/index-DMmAISFC.js?v=clock-fix1';
-  var APP_EXTRAS = ['/term-menu.js?v=term-tags-9', '/payroll.js?v=pay-boot4', '/acc-ui.js?v=mobi6', '/bookstore.js?v=books3'];
+  var APP_EXTRAS = ['/term-menu.js?v=term-tags-9', '/payroll.js?v=pay-boot4', '/acc-ui.js?v=mobi6', '/bookstore.js?v=books3', '/german-acc.js?v=gacc28'];
 
   function rtlTabTitle() {
     var el = document.querySelector("title");
