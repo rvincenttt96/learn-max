@@ -672,6 +672,17 @@ function alocom_first_service_id($res) {
     return alocom_best_service_id_from_detail($res);
 }
 
+function alocom_service_row_is_class_plan(array $row) {
+    $type = strtolower(trim((string)($row['type'] ?? $row['service_type'] ?? '')));
+    if ($type === 'webinar' || $type === 'business') {
+        return false;
+    }
+    if (array_key_exists('is_started', $row) && !$row['is_started']) {
+        return false;
+    }
+    return $type === '' || $type === 'educational';
+}
+
 function alocom_best_service_id_from_detail($detail) {
     if (!is_array($detail)) {
         return 0;
@@ -684,10 +695,13 @@ function alocom_best_service_id_from_detail($detail) {
     if (is_array($node) && !empty($node['activeServices']) && is_array($node['activeServices'])) {
         $active = array_merge($active, $node['activeServices']);
     }
+    // Class rooms must stay on the educational plan. Picking the highest
+    // capacity used to select the 100-user webinar plan, which stays reserved
+    // and shows as «رویداد غیرفعال است».
     $best = 0;
     $best_cap = -1;
     foreach ($active as $row) {
-        if (!is_array($row)) {
+        if (!is_array($row) || !alocom_service_row_is_class_plan($row)) {
             continue;
         }
         $id = (int)($row['agent_service_id'] ?? $row['id_service_agent'] ?? 0);
@@ -706,7 +720,12 @@ function alocom_best_service_id_from_detail($detail) {
     if (!is_array($node)) {
         $node = $detail;
     }
-    return (int)($node['agent_service_id'] ?? $node['id_service_agent'] ?? 0);
+    $from_event = (int)($node['agent_service_id'] ?? $node['id_service_agent'] ?? 0);
+    $event_type = strtolower(trim((string)($node['service_type'] ?? $node['type'] ?? '')));
+    if ($from_event > 0 && ($event_type === '' || $event_type === 'educational')) {
+        return $from_event;
+    }
+    return 0;
 }
 
 function alocom_pick_service_id() {
@@ -721,6 +740,9 @@ function alocom_pick_service_id() {
     }
     try {
         foreach (alocom_list_events() as $ev) {
+            if (!is_array($ev) || !alocom_event_is_class_compatible($ev)) {
+                continue;
+            }
             $from_row = (int)($ev['agent_service_id'] ?? 0);
             if ($from_row > 1000) {
                 alocom_log('picked agent_service_id=' . $from_row . ' from listed event');
